@@ -1,818 +1,194 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EdgeBookPro — Trading Journal + Pre-Trade Checklist for Global Multi-Asset & Indian Markets</title>
-<meta name="description" content="EdgeBookPro is a free desktop trading journal and pre-trade checklist for traders who work global markets and Indian NSE, BSE and MCX markets. Windows desktop app.">
-<meta name="theme-color" content="#0A0B0D">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png">
-<link rel="shortcut icon" href="/favicon-32.png">
-<link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>
-  (function(){ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('ebp-theme-v3') === 'light' ? 'light' : 'dark'); } catch (e) {} })();
-</script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KM Kunju — Apps built for real businesses</title>
+<meta name="description" content="Portfolio of KM Kunju: EdgeBookPro, EdgeScan Pro, SellZing, CliniDeck, Riayah and Orbit Cafe.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png"><link rel="apple-touch-icon" href="favicon-180.png">
 <style>
-  @font-face{font-family:"Geist";src:url("assets/fonts/geist-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}
-
-  /* ============ tokens ============ */
-  :root{
-    --sec:clamp(56px,6.5vw,88px);          /* gap between sections */
-    --gut:clamp(16px,3.4vw,32px);
-    --maxw:1320px;
-    --gap:16px;                             /* gap between cards */
-    --pad:24px;                             /* padding inside cards */
-    --r-lg:16px; --r-md:12px; --r-sm:8px;
-
-    --bg:#0A0B0D; --surface:#101216; --surface-2:#15181D; --surface-3:#1C2026;
-    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.15);
-    --ink:#F4F3EF; --ink-2:#A8ACB3; --ink-3:#7F838B;
-    --gold:#E8BC6A; --gold-hi:#F6DCA4; --gold-lo:#B98A38; --on-gold:#1B1405;
-    --gain:#4CD6A0; --loss:#F27D77;
-    --glow:rgba(232,188,106,.13);
-    --sans:"Geist",-apple-system,"Segoe UI",system-ui,sans-serif;
-    color-scheme:dark;
-  }
-  html[data-theme="light"]{
-    --bg:#F6F4EE; --surface:#FFFFFF; --surface-2:#F0EDE4; --surface-3:#E6E2D5;
-    --line:rgba(20,22,26,.09); --line-2:rgba(20,22,26,.17);
-    --ink:#121316; --ink-2:#464B53; --ink-3:#62666F;
-    --gold:#9B6C14; --gold-hi:#7A5410; --gold-lo:#C8962F; --on-gold:#FFFBF0;
-    --gain:#16825A; --loss:#B5413B; --glow:rgba(184,134,42,.14);
-    color-scheme:light;
-  }
-
-  /* ============ base ============ */
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px;}
-  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;}
-  a{color:inherit;text-decoration:none;}
-  img{display:block;max-width:100%;}
-  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px;}
-  ::selection{background:var(--gold);color:var(--on-gold);}
-  .wrap{width:100%;max-width:calc(var(--maxw) + var(--gut)*2);margin-inline:auto;padding-inline:var(--gut);}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-  section.sec{padding-top:var(--sec);}
-  .gold{color:var(--gold);}
-
-  /* ============ type ============ */
-  .t-h2{font-weight:600;font-size:clamp(1.65rem,3vw,2.375rem);letter-spacing:-.03em;line-height:1.12;text-wrap:balance;}
-  .t-h3{font-weight:600;font-size:1.0625rem;letter-spacing:-.01em;line-height:1.3;}
-  .t-lede{font-size:1.0625rem;color:var(--ink-2);line-height:1.55;text-wrap:pretty;}
-  .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line-2);border-radius:999px;font-size:.8125rem;color:var(--ink-2);background:var(--surface);}
-  .pill i{width:6px;height:6px;border-radius:50%;background:var(--gain);}
-
-  /* section head: title and lede on a left/right split, one rhythm everywhere */
-  .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap) 48px;align-items:end;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--line);}
-  .head .t-lede{max-width:52ch;}
-  .head .pill{margin-bottom:12px;}
-  .head.single{grid-template-columns:1fr;}
-
-  /* ============ buttons ============ */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;font-weight:550;font-size:.9375rem;white-space:nowrap;transition:transform .2s,box-shadow .2s,border-color .2s;}
-  .btn svg{width:16px;height:16px;flex:none;}
-  .btn-gold{color:var(--on-gold);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));box-shadow:0 1px 0 rgba(255,255,255,.45) inset;}
-  .btn-gold:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 8px 22px -8px color-mix(in srgb,var(--gold) 70%,transparent);}
-  .btn-ghost{border:1px solid var(--line-2);background:var(--surface);}
-  .btn-ghost:hover{border-color:var(--gold);}
-  .btn-sm{height:36px;padding:0 16px;font-size:.875rem;}
-
-  /* ============ header ============ */
-  header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:60px;}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em;}
-  .brand img{width:28px;height:28px;border-radius:7px;}
-  nav.links{display:flex;gap:4px;font-size:.9rem;color:var(--ink-2);}
-  nav.links a{padding:6px 12px;border-radius:999px;transition:background-color .2s,color .2s;}
-  nav.links a:hover{background:var(--surface-3);color:var(--ink);}
-  .bar-right{display:flex;align-items:center;gap:8px;}
-  .theme-toggle{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--ink-2);}
-  .theme-toggle:hover{background:var(--surface-3);color:var(--ink);}
-  .theme-toggle svg{width:17px;height:17px;}
-  .theme-toggle .i-sun{display:none;}
-  html[data-theme="light"] .theme-toggle .i-sun{display:block;}
-  html[data-theme="light"] .theme-toggle .i-moon{display:none;}
-
-  /* ============ screenshot frame ============ */
-  .win{border:1px solid var(--line-2);border-radius:var(--r-md);background:var(--surface);overflow:hidden;box-shadow:0 24px 60px -28px rgba(0,0,0,.7);}
-  .win-bar{display:flex;align-items:center;gap:12px;height:34px;padding:0 14px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:.75rem;color:var(--ink-3);}
-  .win-bar{justify-content:space-between;}
-  .win-bar .wc{display:flex;gap:2px;margin-right:-8px;}
-  .win-bar .wc i{font-style:normal;width:38px;text-align:center;font-size:.8rem;line-height:34px;color:var(--ink-3);}
-  .win img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:contain;background:#0c0e11;transition:opacity .2s;}
-  .win img.swap{opacity:0;}
-  .win-bar .ttl{display:flex;align-items:center;gap:8px;}
-  .win .win-bar img.ico{width:16px;height:16px;aspect-ratio:auto;border-radius:3px;}
-
-  /* ============ hero ============ */
-  .hero{padding-top:clamp(40px,6vw,72px);overflow-x:clip;}
-  .hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,56px);align-items:center;}
-  .hero h1{font-weight:600;font-size:clamp(2.1rem,4.6vw,3.75rem);letter-spacing:-.04em;line-height:1.04;margin:16px 0 18px;text-wrap:balance;}
-  .hero .t-lede{max-width:46ch;}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;}
-  .hero-note{margin-top:14px;font-size:.875rem;color:var(--ink-3);}
-  .hero-shot{position:relative;}
-  .hero-shot::before{content:"";position:absolute;inset:-40px -30px;background:radial-gradient(60% 60% at 50% 40%,var(--glow),transparent 70%);z-index:-1;}
-
-  /* ============ markets ============ */
-  .mk{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-top:32px;}
-  .mk-card{border:1px solid var(--line);border-radius:var(--r-md);padding:16px var(--pad);background:var(--surface);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
-  .mk-card h3{font-size:.9375rem;font-weight:550;color:var(--ink-2);flex:1 1 100%;}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;}
-  .chip{padding:5px 12px;border-radius:999px;border:1px solid var(--line-2);font-size:.875rem;}
-
-  /* ============ explorer ============ */
-  .xp{--xh:clamp(560px,calc(100vh - 56px),980px);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:stretch;height:var(--xh);}
-  .xp-list{overflow-y:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:6px;display:flex;flex-direction:column;scrollbar-width:thin;}
-  .xp-grp{padding:10px 10px 2px;font-size:.6875rem;font-weight:600;color:var(--ink-3);letter-spacing:.02em;}
-  .xp-list button{text-align:left;padding:6px 10px;border-radius:var(--r-sm);font-size:.875rem;color:var(--ink-2);transition:background-color .15s,color .15s;}
-  .xp-list button:hover{background:var(--surface-3);color:var(--ink);}
-  .xp-list button[aria-selected="true"]{background:var(--surface-3);color:var(--ink);box-shadow:inset 2px 0 0 var(--gold);}
-  .xp-stage{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:12px;}
-  .xp-stage .win{display:flex;flex-direction:column;max-width:100%;max-height:100%;}
-  .xp-stage .win img{display:block;width:auto;height:auto;aspect-ratio:auto;max-width:100%;max-height:calc(var(--xh) - 24px - 36px);object-fit:contain;}
-  .xp-side{min-height:0;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:16px;}
-  .xp-text{display:grid;gap:6px;}
-  .xp-text h3{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;}
-  .xp-text p{color:var(--ink-2);font-size:.9rem;}
-  .xp-note{border-left:2px solid var(--gold);padding-left:10px;color:var(--ink) !important;font-size:.875rem !important;}
-  .xp-note:empty{display:none;}
-  .xp-inc{font-size:.8125rem !important;color:var(--ink-3) !important;}
-  .xp-views{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:8px;scrollbar-width:thin;}
-  .xp-views button{text-align:left;padding:6px 10px;border-radius:var(--r-sm);font-size:.84rem;color:var(--ink-2);}
-  .xp-views button:hover{background:var(--surface-3);color:var(--ink);}
-  .xp-views button[aria-selected="true"]{background:var(--gold);color:var(--on-gold);font-weight:550;}
-
-  /* ============ two ledgers ============ */
-  .ledgers{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);}
-  .ledger{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--pad);background:var(--surface);display:grid;gap:14px;}
-  .ledger-top{display:flex;align-items:center;justify-content:space-between;}
-  .ledger-tag{font-size:.875rem;color:var(--ink-3);}
-  .ledger-sym{font-size:1.5rem;font-weight:600;letter-spacing:-.03em;line-height:1;}
-  .ledger-dir{font-size:.75rem;font-weight:600;color:var(--gain);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--gain) 14%,transparent);}
-  .ledger dl{display:grid;grid-template-columns:repeat(4,auto);gap:12px;justify-content:space-between;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:14px;}
-  .ledger dt{font-size:.75rem;color:var(--ink-3);}
-  .ledger dd{font-size:.9rem;}
-  .ledger .pnl dd{font-size:1.25rem;font-weight:600;color:var(--gain);}
-  .ledger-note{grid-column:1/-1;color:var(--ink-2);font-size:.9375rem;}
-  .ledger-note strong{color:var(--ink);}
-
-  /* ============ workflow ============ */
-  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);}
-  .step{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--pad);background:var(--surface);display:grid;grid-template-columns:32px 1fr;gap:4px 14px;align-content:start;}
-  .step-no{grid-row:span 2;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:.9rem;color:var(--on-gold);background:linear-gradient(180deg,var(--gold-hi),var(--gold-lo));}
-  .step p{color:var(--ink-2);font-size:.9375rem;grid-column:2;}
-
-  /* ============ india ============ */
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:stretch;}
-  .panel{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--pad);background:var(--surface);}
-  .panel h3{margin-bottom:6px;}
-  .panel > p{color:var(--ink-2);font-size:.9375rem;margin-bottom:14px;}
-  .rows{display:grid;border-top:1px solid var(--line);}
-  .rows div{display:grid;grid-template-columns:minmax(110px,.4fr) 1fr;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem;}
-  .rows dt{color:var(--ink-3);}
-
-  /* ============ small feature cards ============ */
-  .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);align-items:stretch;}
-  .mini article{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--pad);background:var(--surface);}
-  .mini h3{margin-bottom:6px;}
-  .mini p{color:var(--ink-2);font-size:.9rem;}
-
-  /* ============ accordions ============ */
-  .acc{display:grid;grid-template-columns:1fr 1fr;gap:10px var(--gap);align-items:stretch;}
-  .acc>details:last-child:nth-child(odd){grid-column:1/-1;}
-  details.dos{border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);}
-  details.dos[open]{border-color:var(--line-2);background:var(--surface-2);}
-  details.dos summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:12px;align-items:center;padding:14px 16px;}
-  details.dos summary::-webkit-details-marker{display:none;}
-  .dos-t{font-weight:600;font-size:.9688rem;letter-spacing:-.01em;line-height:1.3;display:block;}
-  .dos-meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:.8125rem;color:var(--ink-3);}
-  .dos-meta b{color:var(--gain);font-weight:500;}
-  .dos-plus{width:28px;height:28px;border-radius:50%;border:1px solid var(--line-2);position:relative;transition:background-color .2s,transform .3s;}
-  .dos-plus::before,.dos-plus::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:1.5px;background:var(--ink-2);transform:translate(-50%,-50%);}
-  .dos-plus::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .3s;}
-  details.dos[open] .dos-plus{background:var(--gold);border-color:var(--gold);}
-  details.dos[open] .dos-plus::before,details.dos[open] .dos-plus::after{background:var(--on-gold);}
-  details.dos[open] .dos-plus::after{transform:translate(-50%,-50%) rotate(0);}
-  .dos-body{padding:0 16px 14px;}
-  .dos-body > p{color:var(--ink-2);font-size:.9rem;margin-bottom:10px;}
-
-  /* ============ why ============ */
-  .why{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:var(--gap);align-items:stretch;}
-  .why-list{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:var(--gap);}
-  .why-item{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--pad);background:var(--surface);}
-  .why-item svg{width:20px;height:20px;color:var(--gold);margin-bottom:10px;}
-  .why-item h3{margin-bottom:4px;}
-  .why-item p{color:var(--ink-2);font-size:.9rem;}
-  .compare{border:1px solid var(--line-2);border-radius:var(--r-md);padding:var(--pad);background:var(--surface-2);}
-  .compare .quote{font-size:1.375rem;font-weight:600;letter-spacing:-.025em;line-height:1.2;margin-bottom:8px;}
-  .compare > p{color:var(--ink-2);font-size:.9rem;margin-bottom:14px;}
-  .compare .rows div{grid-template-columns:1fr auto;}
-  .compare .rows dd{color:var(--gold);font-weight:600;text-align:right;}
-  .compare .rows dt{color:var(--ink-2);}
-
-  /* ============ faq ============ */
-  .faq{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--gap);}
-  .faq details{border-bottom:1px solid var(--line);}
-  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;font-weight:550;letter-spacing:-.01em;}
-  .faq summary::-webkit-details-marker{display:none;}
-  .faq summary::after{content:"+";font-size:1.25rem;font-weight:300;color:var(--gold);transition:transform .25s;flex:none;}
-  .faq details[open] summary::after{transform:rotate(45deg);}
-  .faq details p{color:var(--ink-2);font-size:.9375rem;padding:0 28px 14px 0;}
-
-  /* ============ download ============ */
-  .cta{border:1px solid var(--line-2);border-radius:var(--r-lg);padding:clamp(28px,4vw,48px);background:radial-gradient(50% 80% at 0% 0%,var(--glow),transparent 70%),var(--surface);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center;}
-  .cta .t-h2{margin-bottom:10px;}
-  .form{display:flex;gap:6px;padding:5px;border:1px solid var(--line-2);border-radius:999px;background:var(--bg);}
-  .form input{flex:1;min-width:0;padding:0 16px;font:inherit;color:var(--ink);background:transparent;border:0;}
-  .form input::placeholder{color:var(--ink-3);}
-  .form input:focus-visible{outline:none;}
-  .form:focus-within{border-color:var(--gold);}
-  .form-msg{display:none;margin-top:10px;font-size:.9rem;}
-  .form-msg.err{color:var(--loss);} .form-msg.ok{color:var(--gain);}
-  .cta-note{margin-top:10px;color:var(--ink-3);font-size:.875rem;}
-  #dl-block{display:none;grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;}
-  .dl-row{display:flex;flex-wrap:wrap;gap:10px;}
-  .warn{margin-top:14px;border:1px solid var(--line-2);border-radius:var(--r-md);padding:12px 16px;color:var(--ink-2);font-size:.875rem;}
-  .warn strong{color:var(--gold);}
-  .how{display:grid;grid-template-columns:1fr;gap:var(--gap);margin-top:var(--gap);}
-  .how section{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:var(--bg);}
-  .how h3{margin-bottom:8px;}
-  .how ol{padding-left:18px;color:var(--ink-2);font-size:.875rem;display:grid;gap:4px;}
-
-  /* ============ footer ============ */
-  footer{margin-top:var(--sec);padding:28px 0;border-top:1px solid var(--line);}
-  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;}
-  .foot nav{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--ink-2);font-size:.875rem;}
-  .foot nav a:hover{color:var(--ink);}
-  .foot small{width:100%;color:var(--ink-3);font-size:.8125rem;}
-
-  /* ============ responsive ============ */
-  @media (max-width:1000px){
-    nav.links{display:none;}
-    .hero-grid,.head,.two,.why,.cta,.xp-text{grid-template-columns:1fr;}
-    .head{align-items:start;}
-    .xp{grid-template-columns:minmax(0,1fr);height:auto;width:auto;margin-left:0;}
-    .xp-list{order:1;flex-direction:row;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:4px;padding:6px;}
-    .xp-list::-webkit-scrollbar{display:none;}
-    .xp-grp{display:none;}
-    .xp-list button{flex:none;white-space:nowrap;}
-    .xp-list button[aria-selected="true"]{box-shadow:none;background:var(--gold);color:var(--on-gold);}
-    .xp-side{order:2;}
-    .xp-views{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-top:0;padding-top:0;scrollbar-width:none;}
-    .xp-views button{flex:none;white-space:nowrap;border:1px solid var(--line-2);border-radius:999px;}
-    .xp-stage{order:3;padding:6px;display:block;overflow-x:auto;}
-    .xp-stage .win{display:block;width:720px;max-width:none;}
-    .xp-stage .win img{width:100%;max-height:none;}
-    .mini{grid-template-columns:1fr 1fr;}
-    .steps{grid-template-columns:1fr;}
-    .acc,.faq{grid-template-columns:1fr;}
-  }
-  @media (max-width:640px){
-    .mk,.ledgers,.mini,.why-list,.how{grid-template-columns:1fr;}
-    .ledger dl{grid-template-columns:1fr 1fr;}
-    .rows div{grid-template-columns:1fr;gap:2px;}
-    .compare .rows div{grid-template-columns:1fr auto;}
-    .bar .btn-sm{display:none;}
-    .form{flex-direction:column;border-radius:var(--r-md);}
-    .form input{height:44px;}
-    .form .btn{width:100%;}
-    .win-bar span.ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  }
-
-  /* ============ site shell: fixed sidebar + full-width content ============ */
-  .shell{display:grid;grid-template-columns:236px minmax(0,1fr);}
-  .content{min-width:0;}
-  .wrap{max-width:none;padding-inline:clamp(20px,2.6vw,56px);}
-  header.site{display:none;}
-  html{scroll-padding-top:20px;}
-  .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--surface);padding:16px 10px 12px;}
-  .side-brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em;font-size:1.0625rem;padding:4px 8px 16px;}
-  .side-brand img{width:30px;height:30px;border-radius:8px;}
-  .side-nav{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:1px;scrollbar-width:thin;}
-  .side-nav>a{padding:7px 10px;border-radius:var(--r-sm);font-size:.9rem;color:var(--ink-2);transition:background-color .15s,color .15s;}
-  .side-nav>a:hover{background:var(--surface-3);color:var(--ink);}
-  .side-nav>a.on{color:var(--ink);background:var(--surface-3);box-shadow:inset 2px 0 0 var(--gold);}
-  .side-tour{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease;}
-  .side-tour>.xp-list{min-height:0;overflow:hidden;border:0;background:none;padding:0 0 0 10px;margin-left:10px;border-left:1px solid var(--line);}
-  body.in-tour .side-tour{grid-template-rows:1fr;}
-  body.in-tour .side-tour>.xp-list{padding-top:2px;padding-bottom:6px;}
-  .side .xp-grp{padding:8px 8px 1px;font-size:.65rem;}
-  .side .xp-list button{padding:4px 8px;font-size:.84rem;}
-  .side-foot{display:grid;gap:10px;padding:12px 4px 0;border-top:1px solid var(--line);margin-top:8px;}
-  .side-foot .btn{width:100%;}
-  .side-meta{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;color:var(--ink-3);padding:0 4px;}
-  .hero{padding-top:clamp(28px,3.4vw,56px);}
-  @media (min-width:1001px) and (max-width:1320px){
-    .xp{grid-template-columns:minmax(0,1fr);height:auto;}
-    .xp-stage{padding:10px;}
-    .xp-stage .win img{max-height:calc(100vh - 190px);}
-    .xp-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 24px;}
-    .xp-views{flex-direction:row;flex-wrap:wrap;border-top:0;padding-top:0;overflow:visible;align-content:flex-start;}
-    .xp-views button{border:1px solid var(--line-2);border-radius:999px;padding:4px 12px;}
-  }
-  @media (max-width:1000px){
-    .shell{display:block;}
-    .side{display:none;}
-    header.site{display:block;}
-    .wrap{padding-inline:var(--gut);}
-  }
-  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;scroll-behavior:auto !important;}}
-</style>
-</head>
-<body>
-
-<header class="site">
-  <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="EdgeBookPro home"><img src="assets/logo.png" alt="" width="28" height="28">EdgeBookPro</a>
-    <nav class="links" aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#markets">Markets</a>
-      <a href="#process">Workflow</a>
-      <a href="#india">Indian traders</a>
-      <a href="#why">Why desktop</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <div class="bar-right">
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch between dark and light" title="Switch between dark and light">
-        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      </button>
-      <a class="btn btn-gold btn-sm" href="#download">Download free</a>
-    </div>
-  </div>
-</header>
-
-<div class="shell">
-<aside class="side" aria-label="Site">
-  <a class="side-brand" href="#top" aria-label="EdgeBookPro home"><img src="assets/logo.png" alt="" width="30" height="30">EdgeBookPro</a>
-  <nav class="side-nav" id="side-nav">
-    <a href="#top" data-s="top">Overview</a>
-    <a href="#features" data-s="features">Product tour</a>
-    <div class="side-tour" id="side-tour"><div class="xp-list" role="tablist" aria-label="Features" id="xp-list">
-          <div class="xp-grp" aria-hidden="true">Analyze</div>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Dashboard</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Performance</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Trade Log</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Calendar</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Monthly Recap</button>
-          <div class="xp-grp" aria-hidden="true">Trade</div>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Trade Journal</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Chart Replay</button>
-          <div class="xp-grp" aria-hidden="true">Plan</div>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Trade Lab</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Strategies</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">News Events</button>
-          <div class="xp-grp" aria-hidden="true">Manage</div>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Account Manager</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Reports</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Indian Tax</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Business</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">Routine</button>
-          <button role="tab" type="button" aria-selected="false" tabindex="-1">User Guide</button>
-    </div></div>
-    <a href="#markets" data-s="markets">Markets</a>
-    <a href="#process" data-s="process">Workflow</a>
-    <a href="#india" data-s="india">Indian traders</a>
-    <a href="#why" data-s="why">Why desktop</a>
-    <a href="#faq" data-s="faq">FAQ</a>
-  </nav>
-  <div class="side-foot">
-    <a class="btn btn-gold btn-sm" href="#download">Download free</a>
-    <div class="side-meta"><span>Windows 10 / 11</span><button class="theme-toggle" id="theme-toggle2" type="button" aria-label="Switch between dark and light"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
-  </div>
-</aside>
-<div class="content">
-<main id="top">
-
-  <!-- HERO -->
-  <section class="hero" aria-labelledby="hero-h">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div>
-          <span class="pill"><i></i>Free for Windows</span>
-          <h1 id="hero-h">Write the trade down before you take it.</h1>
-          <p class="t-lede">EdgeBookPro is a pre-trade checklist and trading journal in one desktop app, for traders who work global markets and Indian markets and are tired of switching tools, or units, between them.</p>
-          <div class="hero-cta">
-            <a class="btn btn-gold" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Download free</a>
-            <a class="btn btn-ghost" href="#features">See every feature</a>
-          </div>
-          <p class="hero-note">100% free. No card, no trial limits, no licence key.</p>
-        </div>
-        <div class="hero-shot">
-          <div class="win"><div class="win-bar"><span>EdgeBookPro — Dashboard</span><span class="wc" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
-            <img src="assets/shots/dashboard.webp" width="1600" height="1000" alt="EdgeBookPro dashboard with equity curve, win rate and trade calendar" fetchpriority="high"></div>
-        </div>
-      </div>
-
-      <div class="mk" id="markets">
-        <div class="mk-card"><h3>Global markets, priced in pips or points and sized in lots</h3>
-          <div class="chips"><span class="chip">Forex</span><span class="chip">Metals</span><span class="chip">Indices</span><span class="chip">Crypto</span><span class="chip">Futures</span></div></div>
-        <div class="mk-card"><h3>Indian markets, sized in shares or lots and settled in rupees</h3>
-          <div class="chips"><span class="chip">NSE</span><span class="chip">BSE</span><span class="chip">MCX</span><span class="chip">Equity</span><span class="chip">F&amp;O</span></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURE EXPLORER -->
-  <section class="sec" id="features" aria-labelledby="feat-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="feat-h">Every page, in the free download.</h2></div>
-        <p class="t-lede">Pick a feature to see the screen. Nothing is gated behind a higher tier. The screens below use demo data.</p>
-      </div>
-      <div class="xp">
-        <div class="xp-stage"><div class="win"><div class="win-bar"><span class="ttl"><img class="ico" src="assets/logo.png" alt="" width="16" height="16"><span id="xp-file">EdgeBookPro</span></span><span class="wc" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
-          <img id="xp-img" src="assets/shots/dashboard.webp" width="1600" height="1000" alt=""></div></div>
-        <aside class="xp-side">
-          <div class="xp-text"><h3 id="xp-title"></h3><p id="xp-desc"></p><p class="xp-inc" id="xp-inc"></p><p class="xp-note" id="xp-note"></p></div>
-          <div class="xp-views" id="xp-views" role="tablist" aria-label="Views"></div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- TWO LEDGERS -->
-  <section class="sec" aria-labelledby="ledger-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="ledger-h">Most journals pick a market. This one didn't have to.</h2></div>
-        <p class="t-lede">Set the market type once, per account. It carries through the checklist, the live tracker, the trade log and every report, with labels, currency and charges included.</p>
-      </div>
-      <div class="ledgers">
-        <div class="ledger">
-          <div class="ledger-top"><span class="ledger-tag">Global, forex</span><span class="ledger-dir">Buy</span></div>
-          <div class="ledger-sym">XAUUSD</div>
-          <dl><div><dt>Position size</dt><dd>1.20 lots</dd></div><div><dt>Entry to exit</dt><dd>2,412.10 to 2,430.50</dd></div><div><dt>Distance</dt><dd>+18.4 pips</dd></div><div class="pnl"><dt>Net P&amp;L</dt><dd>+$212.40</dd></div></dl>
-        </div>
-        <div class="ledger">
-          <div class="ledger-top"><span class="ledger-tag">Indian, equity</span><span class="ledger-dir">Buy</span></div>
-          <div class="ledger-sym">RELIANCE</div>
-          <dl><div><dt>Position size</dt><dd>800 shares</dd></div><div><dt>Entry to exit</dt><dd>2,942.00 to 2,954.00</dd></div><div><dt>Distance</dt><dd>+12.0 points</dd></div><div class="pnl"><dt>Net P&amp;L</dt><dd>+&#8377;9,600.00</dd></div></dl>
-        </div>
-      </div>
-      <p class="ledger-note" style="margin-top:14px;"><strong>Zero relabeling.</strong> Lots stay lots, shares stay shares, pips stay pips, points stay points. STT, DP charges and GST are worked out on the Indian side automatically.</p>
-    </div>
-  </section>
-
-  <!-- WORKFLOW -->
-  <section class="sec" id="process" aria-labelledby="process-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="process-h">Plan it. Take it. Then find out why it worked.</h2></div>
-        <p class="t-lede">The same three steps, from the pre-trade checklist to the PDF report.</p>
-      </div>
-      <div class="steps">
-        <article class="step"><div class="step-no" aria-hidden="true">1</div><h3 class="t-h3">Plan</h3><p>A pre-trade checklist scores your setup, risk and state of mind before the order goes in — and Trade Lab lets you build a full watchlist ahead of time, with bias, key levels and a chart snapshot per symbol, locked once the session starts.</p></article>
-        <article class="step"><div class="step-no" aria-hidden="true">2</div><h3 class="t-h3">Execute</h3><p>Live position tracking with running timers, partial closes logged leg by leg, and P&amp;L that updates itself the moment you scale out.</p></article>
-        <article class="step"><div class="step-no" aria-hidden="true">3</div><h3 class="t-h3">Review</h3><p>Analytics, a back test lab, and an institutional-style PDF report turn the ledger into an argument for what actually works — and Trade Lab checks what you actually traded against what you planned, flagging unplanned trades and direction mismatches automatically.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- INDIA -->
-  <section class="sec" id="india" aria-labelledby="india-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="india-h">Charges and tax, worked out. Not estimated.</h2></div>
-        <p class="t-lede">NSE, BSE and MCX are first-class markets here, not a CSV workaround.</p>
-      </div>
-      <div class="two">
-        <div class="panel">
-          <h3 class="t-h3">Charges engine</h3>
-          <p>Calculated per leg, on every Indian partial close. Rates are versioned by assessment year.</p>
-          <div class="chips"><span class="chip">STT</span><span class="chip">Stamp duty</span><span class="chip">Exchange fees</span><span class="chip">SEBI charges</span><span class="chip">CTT</span><span class="chip">DP charges</span><span class="chip">GST</span></div>
-        </div>
-        <div class="panel">
-          <h3 class="t-h3">Indian Tax Module</h3>
-          <p>A dedicated Tax page built around the Indian Financial Year (April–March) — so season-end doesn't mean exporting everything into a spreadsheet by hand.</p>
-          <dl class="rows">
-            <div><dt>FY-wise computation</dt><dd>April → March, auto-rolled</dd></div>
-            <div><dt>Capital gains</dt><dd>STCG/LTCG, auto-classified by entry+exit time</dd></div>
-            <div><dt>Advance tax</dt><dd>Live payable estimate + §234B/234C interest</dd></div>
-            <div><dt>Challan &amp; TDS</dt><dd>ITNS 280N tracking, TDS credit, loss carry-forward</dd></div>
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MORE -->
-  <section class="sec" aria-labelledby="more-h">
-    <div class="wrap">
-      <div class="head single"><div><h2 class="t-h2" id="more-h">And the rest of the desk.</h2></div></div>
-      <div class="mini">
-        <article><h3 class="t-h3">Top-Down planning</h3><p>Write your view of one instrument from the monthly chart down to the 1-hour: direction, key levels and a chart picture for each time frame. Revise it when your view changes, and the app keeps the history.</p></article>
-        <article><h3 class="t-h3">Auto-updates</h3><p>The app checks for new versions on its own and hands you a native Windows install prompt — never a manual reinstall.</p></article>
-        <article><h3 class="t-h3">MT5 Import</h3><p>Drop your MetaTrader 5 report in — trades, partials, seconds-accurate entry/exit times, all matched to the right account.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- IN DEPTH -->
-  <section class="sec" aria-labelledby="depth-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="depth-h">What is already live, feature by feature.</h2></div>
-        <p class="t-lede">Open any of these to see exactly what it includes.</p>
-      </div>
-      <div class="acc">
-        <details class="dos"><summary><span><span class="dos-t">Automatic Mentor</span><span class="dos-meta"><b>Live now</b></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>A silent pattern engine that watches your trading as you go and nudges you when it spots something worth noticing — no need to ask for it. Checks after every trade, on app open, and on account switch.</p><dl class="rows">
-            <div><dt>11 patterns watched</dt><dd>Loss Streak, Overtrading, Revenge Trading, Excessive Risk, Impulsive Trading, Early Exit, Emotional Pattern, Plan Deviation, Positive Pattern, Low Mood Trading, High Sleep Debt Trading</dd></div>
-            <div><dt>Alerts</dt><dd>Toast, bell notification, dismissible banner, short chime</dd></div>
-            <div><dt>Frequency</dt><dd>Never more than once per pattern per day</dd></div>
-            <div><dt>Control</dt><dd>Turn off anytime from AI Settings</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Chart Replay</span><span class="dos-meta"><b>Live now</b></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>Real historical candles via a free Twelve Data key, played back bar-by-bar inside the Backtest tab — mark it up with a full drawing toolkit, save your progress as a named Session to resume anytime, as close to live trading practice as a journal gets without touching real capital.</p><dl class="rows">
-            <div><dt>Playback</dt><dd>Play/Pause, single-bar Step, Step Back <b class="new">(New in 2.8.0)</b>, 0.05x–16x speed, Jump-to-date</dd></div>
-            <div><dt>Trade entry</dt><dd>Market/Limit/Stop order panel <b class="new">(New in 2.8.0)</b>, live floating P&amp;L panel, inline SL/TP, missed-opportunity tracking</dd></div>
-            <div><dt>Instruments</dt><dd>Major FX pairs, common crosses, metals, WTI, 3 US indices</dd></div>
-            <div><dt>Drawing tools</dt><dd>Trend Line, Horizontal/Vertical Line, Ray, Rectangle, Fibonacci (fully custom levels <b class="new">New in 2.8.0</b>), Magnet mode <b class="new">(New in 2.6.0)</b></dd></div>
-            <div><dt>Drawing editing</dt><dd>One-click quick toolbar, a Style/Text/Coordinates/Visibility Settings window, named style templates <b class="new">(New in 2.7.0)</b></dd></div>
-            <div><dt>Session tags</dt><dd>Trades auto-tagged by trading session (Asia, London, NY, Pre-London, Pre-NY, Other) from your own schedule <b class="new">(New in 3.0.0)</b></dd></div>
-            <div><dt>Sessions</dt><dd>Save &amp; resume named sessions, isolated drawings/trades, a per-session equity curve on the Backtest dashboard <b class="new">(New in 2.7.0)</b>, win rate by order type <b class="new">(New in 2.8.0)</b></dd></div>
-            <div><dt>Candles &amp; speed</dt><dd>Fixed candle width for a steady view, speed slider 0.05x–16x <b class="new">(New in 3.0.0)</b></dd></div>
-            <div><dt>Risk sizing</dt><dd>Pick 0.25 / 0.5 / 0.75 / 1% risk and the lot is calculated from your stop loss, locked at entry, with optional compounding <b class="new">(New in 3.1.0)</b></dd></div>
-            <div><dt>Chart data</dt><dd>See every saved candle, export 1m data to one file and import it on another computer — replay without a key <b class="new">(New in 3.1.0)</b></dd></div>
-            <div><dt>Setup</dt><dd>Free key, no credit card — stored locally, sent straight to Twelve Data</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Shareable Recap &amp; Trade Posters</span><span class="dos-meta"><b>Live now</b><span>Since v3.1.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>Turn a month, a single trade or a whole backtest into a clean image you can post — Story or Instagram feed size, PNG or JPG, with your own name, handle and logo. Download All saves every page as one ZIP <b class="new">(New in 3.1.1)</b>.</p><dl class="rows">
-            <div><dt>Monthly Recap</dt><dd>Return %, P&amp;L, win rate, profit factor, max drawdown and peak R for any month, plus a 12-month year overview</dd></div>
-            <div><dt>Trade poster</dt><dd>One trade with its chart screenshot, result in R, %, and money, entry, stop, target and your note</dd></div>
-            <div><dt>Your branding</dt><dd>Pick the account, show a Real / Prop / Funded tag, add your logo and a social handle</dd></div>
-            <div><dt>Privacy</dt><dd>Hide Amounts to share only % and R</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Backtest Dashboard in R</span><span class="dos-meta"><b>Live now</b><span>Since v3.1.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>One Manual / Chart Replay toggle switches the whole Backtest tab. Each Chart Replay session tests one strategy, and the dashboard measures everything in R, the way a prop firm thinks about risk.</p><dl class="rows">
-            <div><dt>Statistics</dt><dd>Expectancy, profit factor, drawdown, streaks, equity and drawdown charts, strategy comparison</dd></div>
-            <div><dt>Breakdowns</dt><dd>Weekday, time, session and risk-per-trade breakdowns with insights</dd></div>
-            <div><dt>RR Optimizer</dt><dd>See what 1:1 to 1:10 targets would have done on the same trades</dd></div>
-            <div><dt>Sessions</dt><dd>Resume, rename or delete sessions; share the result as a poster</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">5 Built-In Strategy Models with Picture Examples</span><span class="dos-meta"><b>Live now</b><span>Since v3.1.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>London Reversal, NY Trap Reversal, SMT London Continuation, SMT NY Continuation and SMT Continuation (Asia Liquidity Variant) come built in with a full overview, numbered rules and a checklist — and every one has step-by-step picture examples you can play through.</p><dl class="rows">
-            <div><dt>Models</dt><dd>5 built-in models, editable like any of your own strategies — your edits are never overwritten</dd></div>
-            <div><dt>Examples</dt><dd>8 step-by-step picture examples per model: valid Buy and Sell, each trap, and the cases to skip, with a full-page viewer</dd></div>
-            <div><dt>Strategy Poster</dt><dd>A whole strategy as a shareable Story or feed image: overview, rules, checklist and examples</dd></div>
-            <div><dt>Replay checklist</dt><dd>Tick your rules while you backtest; ticks are saved with the trade</dd></div>
-            <div><dt>Routine</dt><dd>Safer saving, a Timeline that shows when each habit was done, back-dated ticks and a Clear day button</dd></div>
-            <div><dt>Recording</dt><dd>Record the app, posters and example viewer — dropdowns and pickers show in the video</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Strategy-Aware Planning</span><span class="dos-meta"><b>Live now</b><span>Since v2.8.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>Trade Lab's Plan and Review tabs now know which strategy you meant to trade, not just which symbol — so drifting off your own playbook shows up automatically, not just when you go looking for it.</p><dl class="rows">
-            <div><dt>Pre-Trade Plan</dt><dd>A Strategy field on Session/Daily plans, picked from your saved playbooks</dd></div>
-            <div><dt>Plan Adherence</dt><dd>Review flags it when a trade used a different strategy than what was planned</dd></div>
-            <div><dt>Rules &amp; Notes</dt><dd>A collapsible panel beside the Journal checklist shows that strategy's full notes — no tab-switching mid-trade</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Full Backup — Genuinely Everything</span><span class="dos-meta"><b>Live now</b><span>Since v2.8.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>One JSON file, one Export All button — now covering every corner of the app, not just trades and tax data.</p><dl class="rows">
-            <div><dt>Coverage</dt><dd>Trades, tax, journal, Trade Plans, Reviews, Routine/Diary/Habits, Personal Finance, Calculator history</dd></div>
-            <div><dt>Chart Replay</dt><dd>Sessions restore with their trades and drawings correctly reconnected — built for moving to a new computer</dd></div>
-            <div><dt>Safety</dt><dd>Restoring never overwrites your existing data — only adds what's missing</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Indian Tax Module</span><span class="dos-meta"><b>Live now</b></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>A dedicated Tax page built around the Indian Financial Year (April–March) — so season-end doesn't mean exporting everything into a spreadsheet by hand.</p><dl class="rows">
-            <div><dt>FY-wise computation</dt><dd>April → March, auto-rolled</dd></div>
-            <div><dt>Capital gains</dt><dd>STCG/LTCG, auto-classified by entry+exit time</dd></div>
-            <div><dt>Advance tax</dt><dd>Live payable estimate + §234B/234C interest</dd></div>
-            <div><dt>Challan &amp; TDS</dt><dd>ITNS 280N tracking, TDS credit, loss carry-forward</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Routine — Life &amp; Trading OS</span><span class="dos-meta"><b>Live now</b><span>Since v2.5.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>A dedicated tab that treats what happens off the chart — sleep, mood, habits, money — as part of the trading record, not a separate life. New in 2.5.0.</p><dl class="rows">
-            <div><dt>Checklist &amp; Diary</dt><dd>Daily habits, mood, streaks; Weekly/Monthly Review with Mentor tie-in insight</dd></div>
-            <div><dt>Timeline &amp; Heatmap</dt><dd>Day-by-day activity view, calendar-style consistency heatmap</dd></div>
-            <div><dt>Calculators</dt><dd>13 calculators across 3 categories, built into the tab <b class="new">(New in 2.7.0: Drawdown Recovery)</b></dd></div>
-            <div><dt>Finance</dt><dd>Income/expense log, monthly summary, category breakdown, 6-month trend chart</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Full-App Screen Recording</span><span class="dos-meta"><b>Live now</b><span>Since v2.7.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>Record your whole app window — with optional microphone narration — from any page, not just Chart Replay. Saves as a standard .webm file to a folder you choose.</p><dl class="rows">
-            <div><dt>Controls</dt><dd>One-click Record/Stop, mic on/off toggle, live REC timer</dd></div>
-            <div><dt>Storage</dt><dd>Choose your own save folder; defaults to a Documents subfolder</dd></div>
-            <div><dt>Format</dt><dd>.webm — plays natively in VLC/browsers, uploads directly to YouTube</dd></div>
-          </dl></div></details>
-        <details class="dos"><summary><span><span class="dos-t">Account Manager — Account Analytics</span><span class="dos-meta"><b>Live now</b><span>Since v2.7.0</span></span></span><span class="dos-plus" aria-hidden="true"></span></summary>
-          <div class="dos-body"><p>Accounts now shows a lean card per account for scanning many at a glance; a new Account Analytics tab holds the full per-account deep-dive.</p><dl class="rows">
-            <div><dt>Payout tracking</dt><dd>Readiness countdown for Funded accounts — cycle progress, qualifying days left</dd></div>
-            <div><dt>Early warning</dt><dd>Proactive "X% away from breaching Daily Loss / Max Drawdown" banner, before it happens</dd></div>
-            <div><dt>Next-Trade Risk</dt><dd>Live risk % suggestion from remaining drawdown budget and streak history</dd></div>
-            <div><dt>Risk of Ruin</dt><dd>Restored on the Performance page — win rate, avg R:R and risk % into one probability</dd></div>
-          </dl></div></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- WHY DESKTOP -->
-  <section class="sec" id="why" aria-labelledby="why-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="why-h">Your trades aren't a subscription.</h2></div>
-        <p class="t-lede">Most journals today are a cloud dashboard with a monthly bill and a broker-sync waiting list. EdgeBookPro is a desktop app you install once, built by a trader who journals in it every day, not a company optimizing for seat count.</p>
-      </div>
-      <div class="why">
-        <div class="why-list">
-          <div class="why-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4zM8 20h8M12 16v4"/></svg><h3 class="t-h3">Runs on your machine</h3><p>Native Windows app — opens instantly, works offline, no tab to lose to a crash.</p></div>
-          <div class="why-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9l8-5 8 5v10zM9 19v-6h6v6"/></svg><h3 class="t-h3">Built for both books</h3><p>The only journal that treats NSE/BSE/MCX as a first-class market, not a CSV workaround.</p></div>
-          <div class="why-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7M12 3v18"/></svg><h3 class="t-h3">Your data stays yours</h3><p>Trades are stored locally in a real SQLite database on your machine, not scattered browser storage — your trade history is never the product.</p></div>
-          <div class="why-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8c0-2 2-3 5-3s5 1 5 3-2 3-5 3-5 1-5 3 2 3 5 3 5-1 5-3"/></svg><h3 class="t-h3">Actually free — not freemium</h3><p>No seats to sell, no investor runway to justify. A desktop app costs almost nothing to run once it's built, and this one started as a tool for one trader's own two books — not a product roadmap.</p></div>
-        </div>
-        <aside class="compare">
-          <div class="quote">&ldquo;400 shares live,&rdquo; not &ldquo;400 lots.&rdquo;</div>
-          <p>A small detail. Except it's the difference between a journal that was built for your market, and one that was patched to tolerate it.</p>
-          <dl class="rows">
-            <div><dt>Broker sync required</dt><dd>No</dd></div>
-            <div><dt>Works offline</dt><dd>Yes</dd></div>
-            <div><dt>Local SQLite storage</dt><dd>Yes</dd></div>
-            <div><dt>Indian F&amp;O charges (STT, GST…)</dt><dd>Auto</dd></div>
-            <div><dt>Monthly subscription</dt><dd>No</dd></div>
-          </dl>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="sec" id="faq" aria-labelledby="faq-h">
-    <div class="wrap">
-      <div class="head">
-        <div><h2 class="t-h2" id="faq-h">Before you download.</h2></div>
-        <p class="t-lede">Still unsure? Write to <a class="gold" href="mailto:info@edgebookpro.com" style="text-decoration:underline;text-underline-offset:3px;">info@edgebookpro.com</a>.</p>
-      </div>
-      <div class="faq">
-        <details><summary>Is EdgeBookPro really free?</summary><p>Yes. It is completely free, with no licence key and no credit card. There is no paid tier holding back features.</p></details>
-        <details><summary>Does it work offline?</summary><p>Yes. It is a native desktop app that runs on your machine and works offline.</p></details>
-        <details><summary>Where is my trade data stored?</summary><p>Locally, in a real SQLite database on your machine. Your trade history is never the product.</p></details>
-        <details><summary>Do I need to connect a broker?</summary><p>No. Broker sync is not required. You can import MetaTrader 5 reports, or log trades yourself.</p></details>
-        <details><summary>Which markets does it cover?</summary><p>Forex, metals, indices, crypto and futures on the global side, and NSE, BSE and MCX equity and F&amp;O on the Indian side.</p></details>
-        <details><summary>Which systems does it run on?</summary><p>Windows 10 and 11 (64-bit).</p></details>
-        <details><summary>Why do I see a security warning when I install?</summary><p>The Windows build is unsigned, because a paid code-signing certificate is not used for this release. The prompts are expected, and the step-by-step instructions are in the download section.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- DOWNLOAD -->
-  <span id="waitlist"></span>
-  <section class="sec" id="download" aria-labelledby="dl-h">
-    <div class="wrap">
-      <div class="cta">
-        <div>
-          <h2 class="t-h2" id="dl-h">Open the checklist today.</h2>
-          <p class="t-lede">Completely free, no licence key, no credit card. Enter your email so we know who is using EdgeBookPro. No spam, no account needed later, and the download links appear right away.</p>
-        </div>
-        <div>
-          <form class="form" id="waitlist-form" novalidate>
-            <label class="sr" for="waitlist-email">Email address</label>
-            <input type="email" id="waitlist-email" name="email" placeholder="you@tradingdesk.com" autocomplete="email" required>
-            <button class="btn btn-gold" type="submit" id="waitlist-submit">Get the download</button>
-          </form>
-          <div class="form-msg err" id="waitlist-error" role="alert">Enter a valid email address, like name@example.com.</div>
-          <div class="form-msg ok" id="waitlist-success" role="status">You're on the list. Your download links are below.</div>
-          <iframe name="zf_hidden_iframe" id="zf_hidden_iframe" style="display:none;" title="waitlist submit target"></iframe>
-          <p class="cta-note">Windows 10 and 11, 64-bit.</p>
-        </div>
-
-        <div id="dl-block">
-          <div class="dl-row">
-            <a class="btn btn-gold" id="waitlist-download-btn" href="https://github.com/OB-Traders/ebp-desktop-Updates/releases/download/v3.2.0/Edge-Book-Pro-Setup-3.2.0.exe" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Download for Windows (.exe)</a>
-          </div>
-          <p class="warn"><strong>Before you install:</strong> the Windows build in this release is unsigned, so you will see two security prompts before you can run the app (the browser download warning and Windows SmartScreen). This is expected and safe to proceed through. It is standard for any app distributed outside the Microsoft Store without a paid code-signing certificate, and it does not mean the file is unsafe.</p>
-          <div class="how">
-            <section>
-              <h3 class="t-h3">Windows, step by step</h3>
-              <ol>
-                <li>Click the Windows download button above. Your browser (Edge or Chrome) may flag the file as "uncommon" or unverified.</li>
-                <li>If you see a download warning bar, click the "···" (more options) next to the file and choose Keep, then Keep anyway. The wording varies slightly by browser.</li>
-                <li>Once downloaded, double-click the installer to run it.</li>
-                <li>Windows Defender SmartScreen shows a blue "Windows protected your PC" screen.</li>
-                <li>Click "More info", the small link inside that screen.</li>
-                <li>Click "Run anyway" to start the installation.</li>
-              </ol>
-            </section>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <a class="brand" href="#top" aria-label="EdgeBookPro home"><img src="assets/logo.png" alt="" width="28" height="28">EdgeBookPro</a>
-    <nav aria-label="Footer">
-      <a href="#features">Features</a><a href="#process">Workflow</a><a href="#why">Why desktop</a><a href="#faq">FAQ</a><a href="#download">Download</a><a href="mailto:info@edgebookpro.com">info@edgebookpro.com</a>
-    </nav>
-    <small>© 2026 EdgeBookPro. Built by a trader.</small>
-  </div>
-</footer>
-</div></div>
-
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/inter-latin-800-normal.woff2)}
+@font-face{font-family:SG;font-weight:500;src:url(fonts/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:SG;font-weight:700;src:url(fonts/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:Fr;font-style:italic;font-weight:400;src:url(fonts/fraunces-latin-400-italic.woff2)}
+:root{--bg:#060708;--tx:#f4f5f7;--mu:#8b919c;--ln:rgba(255,255,255,.1);--ac:#c8ff3d}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);color:var(--tx);font:400 16px/1.6 Inter,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+h1,h2,h3,.sg{font-family:SG,Inter,sans-serif;font-weight:700;letter-spacing:-.035em}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--b1,#c8ff3d),var(--b2,#c8ff3d));z-index:60;transition:background .4s;box-shadow:0 0 16px var(--b1,#c8ff3d)}
+#spot{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(500px circle at var(--x,50%) var(--y,30%),rgba(200,255,61,.05),transparent 60%)}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:20px 32px;mix-blend-mode:difference}
+nav .lg{font:700 18px SG;letter-spacing:-.02em}nav .r{display:flex;gap:28px;font-size:14px;font-weight:600}nav .r a:hover{opacity:.6}
+.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:12px}
+.dots{align-items:flex-end;gap:16px}.dots a{display:flex;align-items:center;gap:12px;opacity:.5;transition:.3s}.dots a i{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));transition:.3s}.dots a span{font:600 12px Inter;letter-spacing:.06em;color:var(--c1);opacity:0;transform:translateX(8px);transition:.3s;white-space:nowrap}.dots a:hover,.dots a.on{opacity:1}.dots a.on i{transform:scale(1.7);box-shadow:0 0 14px var(--c1)}.dots a:hover span,.dots a.on span{opacity:1;transform:none}
+/* hero */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:140px 0 70px;position:relative}
+.hero .eyebrow{display:flex;gap:14px;align-items:center;font:600 13px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);margin-bottom:34px}
+.hero .eyebrow i{width:46px;height:1px;background:var(--ac)}
+.hero h1{font-size:clamp(54px,10.2vw,168px);line-height:.92;letter-spacing:-.05em}
+.hero h1 .o{color:transparent;-webkit-text-stroke:1.5px rgba(244,245,247,.85)}
+.hero h1 em{font:italic 400 1em Fr,serif;letter-spacing:-.03em;color:var(--ac)}
+.hero .sub{display:flex;justify-content:space-between;gap:40px;margin-top:56px;align-items:flex-end;flex-wrap:wrap}
+.hero .sub p{max-width:520px;color:#b4bac4;font-size:19px;line-height:1.55}
+.hero .sub .sc{display:flex;gap:10px;align-items:center;font:600 13px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.hero .sc i{width:1px;height:46px;background:linear-gradient(var(--ac),transparent);animation:dr 2s infinite}
+@keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.mq{border-block:1px solid var(--ln);overflow:hidden;padding:22px 0;white-space:nowrap}
+.mq div{display:inline-flex;gap:36px;animation:mq 38s linear infinite}.mq span{font:700 clamp(34px,5vw,64px) SG;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)}
+.mq i{font-style:normal;color:var(--ac);font-size:28px;align-self:center}@keyframes mq{to{transform:translateX(-50%)}}
+/* index */
+.sec{padding:140px 0 60px}.kick{display:flex;gap:14px;align-items:center;font:600 13px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--ac);margin-bottom:26px}
+.kick i{width:46px;height:1px;background:var(--ac)}
+.h2{font-size:clamp(40px,6.4vw,100px);line-height:.98;max-width:1000px}.h2 em{font:italic 400 1em Fr,serif;color:var(--ac);letter-spacing:-.02em}
+.idx{margin-top:70px;border-top:1px solid var(--ln)}
+.idx a{display:grid;grid-template-columns:70px 1fr 1.3fr 40px;gap:20px;align-items:center;padding:34px 0;border-bottom:1px solid var(--ln);position:relative;transition:.35s}
+.idx a:before{content:"";position:absolute;inset:0 -32px;background:var(--c1);opacity:0;transition:.35s;z-index:-1}
+.idx a:hover{color:#06080a;padding-inline:14px}.idx a:hover:before{opacity:1}.idx a:hover span{color:#1a2128}
+.idx em{font:500 15px SG;color:var(--mu);font-style:normal}.idx b{font:700 clamp(30px,4.2vw,58px) SG;letter-spacing:-.04em}
+.idx span{color:var(--mu);font-size:16px;transition:.35s}.idx i{font-style:normal;font-size:28px;transition:.35s}.idx a:hover i{transform:translateX(8px)}
+/* lab */
+.labw{margin-top:90px;border:1px solid var(--ln);border-radius:20px;background:linear-gradient(160deg,#101216,#0a0b0d);overflow:hidden}
+.labw .tb{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid var(--ln);align-items:center}.labw .tb s{width:11px;height:11px;border-radius:50%;background:#2a2e36;text-decoration:none}.labw .tb em{margin-left:12px;font:500 13px SG;color:var(--mu);font-style:normal}
+.dsk{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:46px 30px}
+.ico{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 6px;border-radius:16px;transition:.3s}.ico:hover{background:rgba(255,255,255,.06);transform:translateY(-6px)}
+.ico b{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;font:700 38px SG;color:#06121a;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 18px 40px -12px var(--c1)}
+.ico span{font:600 14px Inter}
+/* app sections */
+.app{position:relative;padding:150px 0 110px;border-top:1px solid var(--ln);overflow:hidden}
+.aura{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,var(--c1),transparent 65%);opacity:.14;filter:blur(30px);top:-300px;right:-300px;pointer-events:none}
+.app:nth-of-type(even) .aura{right:auto;left:-350px}
+.app .lab{display:flex;gap:18px;align-items:center;font:600 13px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--c1);margin-bottom:22px}
+.app .num{font:700 15px SG}.app .rule{width:60px;height:1px;background:var(--c1)}
+.app h2{font-size:clamp(64px,12vw,200px);line-height:.9;letter-spacing:-.06em}
+.gt{background:linear-gradient(100deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cols{display:grid;grid-template-columns:1.3fr 1fr;gap:70px;margin:50px 0 70px;align-items:end}
+.ds{font-size:clamp(18px,1.7vw,24px);line-height:1.55;color:#c4c9d2;max-width:720px}
+.sts{display:flex;gap:44px;justify-content:flex-end}.sts div b{display:block;font:700 clamp(34px,4vw,56px) SG;letter-spacing:-.04em;line-height:1;color:var(--c1)}.sts span{font-size:13px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
+/* viewer */
+.viewer{display:grid;gap:30px}.viewer.desk{grid-template-columns:1fr}.viewer.phone{grid-template-columns:auto 1fr;align-items:center;gap:80px}
+.stage{position:relative;display:flex;justify-content:center;perspective:1600px}
+.stage:before{content:"";position:absolute;inset:8% 4%;background:radial-gradient(closest-side,var(--c1),transparent);opacity:.2;filter:blur(40px)}
+.win{width:100%;border-radius:14px;overflow:hidden;background:#0b0c0f;border:1px solid rgba(255,255,255,.14);box-shadow:0 60px 120px -30px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.6);position:relative;transform:rotateX(2deg);transition:.6s}
+.stage:hover .win{transform:none}
+.wbar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;background:#15171c;border-bottom:1px solid rgba(255,255,255,.07)}.wbar span{width:11px;height:11px;border-radius:50%;background:#34383f}.wbar span:first-child{background:#ff5f57}.wbar span:nth-child(2){background:#febc2e}.wbar span:nth-child(3){background:#28c840}
+.wbar em{margin:0 auto;font:500 12px Inter;color:#8b919c;font-style:normal;transform:translateX(-26px)}
+.wsc{position:relative;aspect-ratio:16/9;background:#0b0c0f}.wsc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.035) translateX(24px);transition:opacity .55s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.wsc img.on{opacity:1;transform:none}
+.phone{width:300px;height:620px;border-radius:46px;background:#0c0d10;border:1px solid rgba(255,255,255,.18);padding:10px;position:relative;box-shadow:0 60px 110px -20px rgba(0,0,0,.9),inset 0 0 0 2px #1b1d22;transition:.6s;transform:rotateY(-6deg) rotateX(2deg)}
+.stage:hover .phone{transform:none}
+.notch{position:absolute;top:18px;left:50%;width:84px;height:22px;border-radius:14px;background:#000;transform:translateX(-50%);z-index:5}
+.psc{position:relative;width:100%;height:100%;border-radius:37px;overflow:hidden;background:#f6f7fa}
+.psc .sc{position:absolute;inset:0;opacity:0;transform:translateX(34px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1);pointer-events:none}.psc .sc.on{opacity:1;transform:none}
+.ps{height:100%;position:relative;color:#0f172a;font-family:Inter}
+.ph-h{padding:44px 18px 18px;color:#06121a}.ph-h small{display:block;font-size:11px;font-weight:600;opacity:.7}.ph-h b{display:block;font:700 24px SG;letter-spacing:-.03em;margin-top:2px}.ph-h em{font-style:normal;font-size:12px;opacity:.75;font-weight:600}
+.pb{padding:14px 14px 0}
+.rw{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;margin-bottom:7px;background:#fff;border-radius:12px;font-size:12.5px;font-weight:600;box-shadow:0 1px 0 rgba(15,23,42,.06)}.rw small{display:block;font-size:10.5px;color:#64748b;font-weight:500}.rw b{font-weight:800}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;margin:12px 4px 12px}.tot small{font-size:12px;color:#64748b}.tot b{font:800 30px SG;letter-spacing:-.03em}
+.cta{text-align:center;padding:14px;border-radius:14px;font-weight:800;font-size:13px;color:#06121a;margin-top:10px}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}.kg div{background:#fff;border-radius:12px;padding:11px 12px}.kg small{font-size:10.5px;color:#64748b;display:block}.kg b{font:800 17px SG}
+.br{display:flex;align-items:flex-end;gap:8px;height:110px;background:#fff;border-radius:12px;padding:12px;margin-bottom:9px}.br i{flex:1;border-radius:6px 6px 2px 2px}
+.nt{background:#fff;border-radius:12px;padding:12px;font-size:12px;color:#475569;margin-bottom:7px;line-height:1.5}
+.pn{position:absolute;left:16px;right:16px;bottom:16px;height:52px;border-radius:18px;background:#0f172a;display:flex;justify-content:space-around;align-items:center}.pn i{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.2)}.pn i.on{background:#fff}
+.idc{border-radius:18px;padding:20px;color:#06121a;height:190px;position:relative;margin-bottom:6px}.idc small{font-weight:700;font-size:11px;opacity:.7}.idc b{display:block;font:700 28px SG;margin-top:30px}.idc span{font-size:12px;font-weight:600}.idc i{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.4)}
+.tg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tl{border-radius:14px;padding:12px;font-size:12px;font-weight:700;color:#431407;height:74px}.tl b{display:block;font:800 16px SG;margin-top:6px}
+.qr{width:150px;height:150px;margin:6px auto 14px;border-radius:12px;background:#fff;background-image:conic-gradient(#0f172a 25%,#fff 0 50%,#0f172a 0 75%,#fff 0);background-size:30px 30px;border:8px solid #fff}
+.ctl{display:flex;flex-direction:column;gap:22px}.viewer.desk .ctl{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.viewer.phone .tabs{flex-direction:column;gap:0;border-top:1px solid var(--ln)}
+.tb{display:flex;gap:12px;align-items:center;padding:11px 18px;border-radius:99px;border:1px solid var(--ln);font:600 14px Inter;color:#a8aeb9;transition:.25s}
+.tb i{font:500 12px SG;font-style:normal;opacity:.6}.tb:hover{border-color:var(--c1);color:#fff}.tb.on{background:var(--c1);border-color:var(--c1);color:#06100a}.tb.on i{opacity:.7}
+.viewer.phone .tb{border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:24px 4px;font:700 clamp(22px,2.6vw,36px) SG;letter-spacing:-.03em;color:#6b7280}
+.viewer.phone .tb.on{background:none;color:var(--c1);padding-left:18px}.viewer.phone .tb:hover{color:#fff}.viewer.phone .tb.on:hover{color:var(--c1)}
+.nx{display:flex;align-items:center;gap:14px}.cnt{font:500 14px SG;color:var(--mu);min-width:62px}
+.pv,.nxt{white-space:nowrap;height:46px;padding:0 22px;border-radius:99px;border:1px solid var(--ln);font-weight:600;transition:.25s}.pv{width:46px;padding:0;font-size:18px}.nxt{background:var(--c1);color:#06100a;border-color:var(--c1)}.pv:hover{border-color:var(--c1)}.nxt:hover{transform:translateX(4px);box-shadow:0 10px 30px -8px var(--c1)}
+.seg{display:inline-flex;padding:5px;border:1px solid var(--ln);border-radius:99px;margin-bottom:30px}.seg button{padding:10px 24px;border-radius:99px;font-weight:600;font-size:14px;color:var(--mu);transition:.25s}.seg .on{background:var(--c1);color:#06100a}
+.fwrap{margin-top:100px;display:grid;grid-template-columns:1fr 2fr;gap:70px}.fwrap h3{font-size:clamp(30px,3.4vw,48px);line-height:1}
+.fl{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 50px}.fl li{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid var(--ln);color:#d4d8de;font-size:16.5px;line-height:1.45}.fl svg{width:20px;height:20px;flex:none;color:var(--c1);margin-top:2px}
+.chips{grid-column:2;display:flex;gap:10px;margin-top:6px}.chip{padding:7px 16px;border-radius:99px;border:1px solid var(--c1);color:var(--c1);font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase}
+/* approach */
+.ap{margin-top:70px}.ap div{display:grid;grid-template-columns:90px 1fr 1.2fr;gap:30px;padding:36px 0;border-top:1px solid var(--ln);align-items:baseline}.ap div:last-child{border-bottom:1px solid var(--ln)}
+.ap em{font:500 15px SG;color:var(--ac);font-style:normal}.ap b{font:700 clamp(26px,3vw,42px) SG;letter-spacing:-.035em;line-height:1.05}.ap p{color:#aab0bb;font-size:17px}
+/* contact */
+.ct{padding:170px 0 80px;text-align:center;position:relative}.ct h2{font-size:clamp(54px,10vw,160px);line-height:.92;letter-spacing:-.055em}.ct h2 em{font:italic 400 1em Fr,serif;color:var(--ac)}
+.mail{display:inline-block;margin-top:60px;font:700 clamp(22px,3.6vw,52px) SG;letter-spacing:-.03em;padding:22px 46px;border-radius:99px;border:1px solid var(--ac);color:var(--ac);transition:.3s}.mail:hover{background:var(--ac);color:#06100a;transform:scale(1.03)}
+footer{padding:50px 32px;border-top:1px solid var(--ln);display:flex;justify-content:space-between;color:var(--mu);font-size:14px;margin-top:100px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:1000px){.cols,.fwrap{grid-template-columns:1fr;gap:34px}.sts{justify-content:flex-start}.viewer.phone{grid-template-columns:1fr;justify-items:center;gap:40px}.viewer.phone .ctl{width:100%}.fl{grid-template-columns:1fr}.chips{grid-column:1}.dsk{grid-template-columns:repeat(3,1fr)}.idx a{grid-template-columns:44px 1fr 30px}.idx span{display:none}.ap div{grid-template-columns:50px 1fr}.ap p{grid-column:2}.dots{display:none}nav .r a:not(.mx){display:none}.phone{transform:none}}
+@media(max-width:560px){.wrap{padding:0 20px}.phone{width:270px;height:560px}.viewer.phone .tabs{display:grid;grid-template-columns:1fr 1fr;border:0}.viewer.phone .tb{font-size:18px;padding:14px 4px}.viewer.phone .tb.on{padding-left:4px}}
+</style></head><body>
+<div id="bar"></div><div id="spot"></div>
+<nav><a class="lg" href="#top">KM Kunju</a><div class="r"><a href="#work">Work</a><a href="#approach">Approach</a><a class="mx" href="#contact">Contact</a></div></nav>
+<div class="dots"><a href="#app1" style="--c1:#fbbf24;--c2:#f97316"><span>EdgeBookPro</span><i></i></a><a href="#app2" style="--c1:#34d399;--c2:#22d3ee"><span>EdgeScan Pro</span><i></i></a><a href="#app3" style="--c1:#22d3ee;--c2:#6366f1"><span>SellZing</span><i></i></a><a href="#app4" style="--c1:#2dd4bf;--c2:#3b82f6"><span>CliniDeck</span><i></i></a><a href="#app5" style="--c1:#a78bfa;--c2:#ec4899"><span>Riayah</span><i></i></a><a href="#app6" style="--c1:#fb923c;--c2:#facc15"><span>Orbit Cafe</span><i></i></a><a href="#app7" style="--c1:#fb7185;--c2:#fbbf24"><span>VerbaVault</span><i></i></a></div>
+<header class="hero" id="top"><div class="wrap">
+<div class="eyebrow"><i></i>Independent app developer · Kerala, India</div>
+<h1>Apps built<br>for <span class="o">real</span> <em>business.</em></h1>
+<div class="sub"><p>Seven products I designed, built and ship myself: trading tools for serious traders, and billing, clinic, community and learning software for shops, clinics, mahallus and students.</p><div class="sc"><i></i>Scroll</div></div>
+</div></header>
+<div class="mq"><div><span>EdgeBookPro</span><i>✦</i><span>EdgeScan Pro</span><i>✦</i><span>SellZing</span><i>✦</i><span>CliniDeck</span><i>✦</i><span>Riayah</span><i>✦</i><span>Orbit Cafe</span><i>✦</i><span>VerbaVault</span><i>✦</i><span>EdgeBookPro</span><i>✦</i><span>EdgeScan Pro</span><i>✦</i><span>SellZing</span><i>✦</i><span>CliniDeck</span><i>✦</i><span>Riayah</span><i>✦</i><span>Orbit Cafe</span><i>✦</i><span>VerbaVault</span><i>✦</i><span>EdgeBookPro</span><i>✦</i><span>EdgeScan Pro</span><i>✦</i><span>SellZing</span><i>✦</i><span>CliniDeck</span><i>✦</i><span>Riayah</span><i>✦</i><span>Orbit Cafe</span><i>✦</i><span>VerbaVault</span><i>✦</i><span>EdgeBookPro</span><i>✦</i><span>EdgeScan Pro</span><i>✦</i><span>SellZing</span><i>✦</i><span>CliniDeck</span><i>✦</i><span>Riayah</span><i>✦</i><span>Orbit Cafe</span><i>✦</i><span>VerbaVault</span><i>✦</i></div></div>
+<section class="sec" id="work"><div class="wrap"><div class="kick"><i></i>The work</div>
+<h2 class="h2 rv">Seven apps. One <em>standard.</em></h2>
+<div class="idx rv"><a href="#app1" style="--c1:#fbbf24"><em>01</em><b>EdgeBookPro</b><span>Pre-trade checklist, live trade tracking, Indian tax and charges, chart replay. One journal that tells the truth.</span><i>→</i></a><a href="#app2" style="--c1:#34d399"><em>02</em><b>EdgeScan Pro</b><span>Scans every MT5 symbol, explains every setup, keeps the journal for you.</span><i>→</i></a><a href="#app3" style="--c1:#22d3ee"><em>03</em><b>SellZing</b><span>Billing, stock and accounts for the shop counter, on phone and on PC.</span><i>→</i></a><a href="#app4" style="--c1:#2dd4bf"><em>04</em><b>CliniDeck</b><span>A live patient queue shared by reception, doctor, nurse, lab and pharmacy.</span><i>→</i></a><a href="#app5" style="--c1:#a78bfa"><em>05</em><b>Riayah</b><span>Families, collections, ID cards and welfare fund for a mahallu committee.</span><i>→</i></a><a href="#app6" style="--c1:#fb923c"><em>06</em><b>Orbit Cafe</b><span>Counter billing plus a QR order site for a snacks and juice cafe.</span><i>→</i></a><a href="#app7" style="--c1:#fb7185"><em>07</em><b>VerbaVault</b><span>Step-by-step English for Malayalam speakers, from ABC to fluent speaking.</span><i>→</i></a></div>
+<div class="labw rv"><div class="tb"><s></s><s></s><s></s><em>Applications</em></div><div class="dsk"><a class="ico" href="#app1" style="--c1:#fbbf24;--c2:#f97316"><b>E</b><span>EdgeBookPro</span></a><a class="ico" href="#app2" style="--c1:#34d399;--c2:#22d3ee"><b>E</b><span>EdgeScan Pro</span></a><a class="ico" href="#app3" style="--c1:#22d3ee;--c2:#6366f1"><b>S</b><span>SellZing</span></a><a class="ico" href="#app4" style="--c1:#2dd4bf;--c2:#3b82f6"><b>C</b><span>CliniDeck</span></a><a class="ico" href="#app5" style="--c1:#a78bfa;--c2:#ec4899"><b>R</b><span>Riayah</span></a><a class="ico" href="#app6" style="--c1:#fb923c;--c2:#facc15"><b>O</b><span>Orbit Cafe</span></a><a class="ico" href="#app7" style="--c1:#fb7185;--c2:#fbbf24"><b>V</b><span>VerbaVault</span></a></div></div>
+</div></section>
+<section class="app" id="app1" style="--c1:#fbbf24;--c2:#f97316"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">01</span><span class="rule"></span><span>Trading journal + pre-trade checklist</span></div>
+<h2 class="rv"><span class="gt">EdgeBookPro</span></h2>
+<div class="cols"><p class="ds rv">Write the trade down before you take it. EdgeBookPro scores your setup, risk and state of mind before the order goes in, then tracks the trade live and turns the ledger into reports. One desktop app for global markets and Indian markets, with the right units and the right charges for each.</p><div class="sts rv"><div><b>11</b><span>patterns watched</span></div><div><b>3</b><span>Indian exchanges</span></div><div><b>PDF</b><span>reports</span></div></div></div>
+<div class="rv"><div class="viewer desk" data-n="7"><div class="stage"><div class="win"><div class="wbar"><span></span><span></span><span></span><em>EdgeBookPro</em></div><div class="wsc"><img class="sc on" src="shots/ebp_dashboard.jpg" alt="Dashboard" loading="lazy"><img class="sc" src="shots/ebp_performance.jpg" alt="Performance" loading="lazy"><img class="sc" src="shots/ebp_calendar.jpg" alt="Calendar" loading="lazy"><img class="sc" src="shots/ebp_tradelog.jpg" alt="Trade log" loading="lazy"><img class="sc" src="shots/ebp_reports.jpg" alt="Reports" loading="lazy"><img class="sc" src="shots/ebp_strategies.jpg" alt="Strategies" loading="lazy"><img class="sc" src="shots/ebp_checklist.jpg" alt="Checklist" loading="lazy"></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Dashboard</button><button class="tb" data-i="1"><i>02</i>Performance</button><button class="tb" data-i="2"><i>03</i>Calendar</button><button class="tb" data-i="3"><i>04</i>Trade log</button><button class="tb" data-i="4"><i>05</i>Reports</button><button class="tb" data-i="5"><i>06</i>Strategies</button><button class="tb" data-i="6"><i>07</i>Checklist</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 07</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pre-trade checklist with setup, risk and mindset scoring</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Forex, metals, indices, crypto, futures plus NSE, BSE and MCX</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Indian charges engine: STT, stamp duty, exchange, SEBI, CTT, DP, GST</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Indian tax module: FY-wise, capital gains, advance tax, TDS</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Chart Replay with bar-by-bar playback and drawing tools</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Automatic Mentor watching 11 behaviour patterns</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>MT5 import, Trade Lab planning, institutional-style PDF reports</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Automatic updates with a native Windows install prompt</li></ul><div class="chips"><span class="chip">Windows desktop</span></div></div></div></section><section class="app" id="app2" style="--c1:#34d399;--c2:#22d3ee"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">02</span><span class="rule"></span><span>Multi-strategy market scanner</span></div>
+<h2 class="rv"><span class="gt">EdgeScan Pro</span></h2>
+<div class="cols"><p class="ds rv">A forex analysis app with its own analysis engine. It reads your MetaTrader 5 Market Watch, studies every symbol the way a trader reads a chart, and shows which strategies have a setup, which are close, and why. It also keeps an automatic journal for every MT5 account.</p><div class="sts rv"><div><b>20+</b><span>symbols scanned</span></div><div><b>MT5</b><span>connected</span></div><div><b>Live</b><span>analysis</span></div></div></div>
+<div class="rv"><div class="viewer desk" data-n="5"><div class="stage"><div class="win"><div class="wbar"><span></span><span></span><span></span><em>EdgeScan Pro</em></div><div class="wsc"><img class="sc on" src="shots/esp_dashboard.jpg" alt="Dashboard" loading="lazy"><img class="sc" src="shots/esp_symbol.jpg" alt="Symbol details" loading="lazy"><img class="sc" src="shots/esp_journal.jpg" alt="Journal" loading="lazy"><img class="sc" src="shots/esp_results.jpg" alt="Results" loading="lazy"><img class="sc" src="shots/esp_settings.jpg" alt="Settings" loading="lazy"></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Dashboard</button><button class="tb" data-i="1"><i>02</i>Symbol details</button><button class="tb" data-i="2"><i>03</i>Journal</button><button class="tb" data-i="3"><i>04</i>Results</button><button class="tb" data-i="4"><i>05</i>Settings</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 05</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Scans every symbol in MT5 Market Watch, live tick by tick</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Many strategies across ICT, SNR, indicator and day-level families</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Every setup explained: what formed, where, and why it is valid</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Forward-test record of each setup with its chart and outcome</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Automatic journal per MT5 account, prop-firm rules included</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Built-in demo trading, never sends an order to MT5</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Charts with sessions, key windows, 1, 2 or 4 panels</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Sign-in, licence keys and automatic updates</li></ul><div class="chips"><span class="chip">Windows desktop</span></div></div></div></section><section class="app" id="app3" style="--c1:#22d3ee;--c2:#6366f1"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">03</span><span class="rule"></span><span>Point-of-sale for shops</span></div>
+<h2 class="rv"><span class="gt">SellZing</span></h2>
+<div class="cols"><p class="ds rv">Billing, stock and accounts for small and mid-size shops. It works offline with data on the device, bills fast on a phone or on a keyboard-first PC counter, and gives the owner the day's numbers without the customer ever seeing the profit.</p><div class="sts rv"><div><b>2</b><span>platforms</span></div><div><b>GST</b><span>ready</span></div><div><b>Offline</b><span>first</span></div></div></div>
+<div class="rv"><div class="seg"><button class="on" data-t="p">Phone app</button><button data-t="d">Desktop app</button></div>
+<div class="pane" data-p="p"><div class="viewer phone" data-n="4"><div class="stage"><div class="phone"><div class="notch"></div><div class="psc"><div class="sc on"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#22d3ee,#6366f1)"><small>SellZing</small><b>New bill</b><em>Walk-in customer</em></div><div class="pb"><div class="rw"><span>Basmati rice 5 kg<small>2 × ₹ 320</small></span><b>₹ 640</b></div><div class="rw"><span>Milk 500 ml<small>4 × ₹ 27</small></span><b>₹ 108</b></div><div class="rw"><span>Sugar 1 kg</span><b>₹ 46</b></div><div class="rw"><span>Biscuit<small>3 × ₹ 20</small></span><b>₹ 60</b></div><div class="tot"><small>Total</small><b>₹ 854</b></div><div class="cta" style="background:linear-gradient(135deg,#22d3ee,#6366f1)">Pay · UPI QR</div></div><div class="pn"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#22d3ee,#6366f1)"><small>SellZing</small><b>Items</b><em>312 items</em></div><div class="pb"><div class="rw"><span>Basmati rice 5 kg<small>In stock</small></span><b>42</b></div><div class="rw"><span>Milk 500 ml<small>Low · reorder</small></span><b>8</b></div><div class="rw"><span>Sugar 1 kg<small>In stock</small></span><b>120</b></div><div class="rw"><span>Tea 250 g<small>In stock</small></span><b>15</b></div><div class="rw"><span>Soap<small>Shortage</small></span><b>3</b></div><div class="cta" style="background:linear-gradient(135deg,#22d3ee,#6366f1)">+ Add item</div></div><div class="pn"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#22d3ee,#6366f1)"><small>SellZing</small><b>Parties</b><em>Credit given and recovered</em></div><div class="pb"><div class="kg"><div><small>To receive</small><b>₹ 18,420</b></div><div><small>To pay</small><b>₹ 6,300</b></div></div><div class="rw"><span>Ravi Stores<small>Due 3 days</small></span><b>₹ 5,200</b></div><div class="rw"><span>Anita<small>Paid ₹ 500 today</small></span><b>₹ 1,150</b></div><div class="rw"><span>Mohan<small>Credit</small></span><b>₹ 2,780</b></div></div><div class="pn"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#22d3ee,#6366f1)"><small>SellZing</small><b>Day close</b><em>Owner view</em></div><div class="pb"><div class="kg"><div><small>Sales</small><b>₹ 41,260</b></div><div><small>Profit</small><b>₹ 7,890</b></div></div><div class="br"><i style="height:40%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i><i style="height:62%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i><i style="height:48%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i><i style="height:80%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i><i style="height:66%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i><i style="height:90%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i><i style="height:72%;background:linear-gradient(180deg,#22d3ee,#6366f1)"></i></div><div class="rw"><span>Cash</span><b>₹ 18,400</b></div><div class="rw"><span>UPI</span><b>₹ 22,860</b></div><div class="cta" style="background:linear-gradient(135deg,#22d3ee,#6366f1)">Close the day</div></div><div class="pn"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></div></div></div></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Billing</button><button class="tb" data-i="1"><i>02</i>Stock</button><button class="tb" data-i="2"><i>03</i>Parties</button><button class="tb" data-i="3"><i>04</i>Day close</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 04</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div><div class="pane" data-p="d" hidden><div class="viewer desk" data-n="7"><div class="stage"><div class="win"><div class="wbar"><span></span><span></span><span></span><em>SellZing Desktop</em></div><div class="wsc"><img class="sc on" src="shots/sz_overview.jpg" alt="Overview" loading="lazy"><img class="sc" src="shots/sz_newsale.jpg" alt="New sale" loading="lazy"><img class="sc" src="shots/sz_bills.jpg" alt="Bills" loading="lazy"><img class="sc" src="shots/sz_items.jpg" alt="Items" loading="lazy"><img class="sc" src="shots/sz_reports.jpg" alt="Reports" loading="lazy"><img class="sc" src="shots/sz_gst.jpg" alt="GST" loading="lazy"><img class="sc" src="shots/sz_dayclose.jpg" alt="Day close" loading="lazy"></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Overview</button><button class="tb" data-i="1"><i>02</i>New sale</button><button class="tb" data-i="2"><i>03</i>Bills</button><button class="tb" data-i="3"><i>04</i>Items</button><button class="tb" data-i="4"><i>05</i>Reports</button><button class="tb" data-i="5"><i>06</i>GST</button><button class="tb" data-i="6"><i>07</i>Day close</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 07</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Fast billing with UPI QR, cash, card and credit</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Stock, purchases, repacking and shortage lists</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Parties, credit given and recovered, day close</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>GST packages for regular, composition and QRMP shops</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>A4 and thermal 58/80 mm bills, shareable PDFs</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Owner PIN, fingerprint lock and a cancel-with-log policy</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Phone and Windows apps that sync on the same Wi-Fi</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Light and dark themes, phone and tablet layouts</li></ul><div class="chips"><span class="chip">Android</span><span class="chip">Windows</span></div></div></div></section><section class="app" id="app4" style="--c1:#2dd4bf;--c2:#3b82f6"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">04</span><span class="rule"></span><span>Clinic management</span></div>
+<h2 class="rv"><span class="gt">CliniDeck</span></h2>
+<div class="cols"><p class="ds rv">Built around how a clinic really runs. Reception, doctor, nurse, lab and pharmacy each use their own device in one live patient queue, and every person only sees what their permission allows. The owner follows the numbers without ever opening a patient record.</p><div class="sts rv"><div><b>5+</b><span>devices per clinic</span></div><div><b>Roles</b><span>by permission</span></div><div><b>Wi-Fi</b><span>sync</span></div></div></div>
+<div class="rv"><div class="viewer phone" data-n="4"><div class="stage"><div class="phone"><div class="notch"></div><div class="psc"><div class="sc on"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#2dd4bf,#3b82f6)"><small>CliniDeck</small><b>Today's queue</b><em>OPD · live</em></div><div class="pb"><div class="rw"><span>T-014 · Consulting<small>Room 1</small></span><b>Dr. Nair</b></div><div class="rw"><span>T-015 · Waiting</span><b>Dr. Nair</b></div><div class="rw"><span>T-016 · Vitals</span><b>Nurse</b></div><div class="rw"><span>T-017 · Pharmacy</span><b>Counter</b></div><div class="kg"><div><small>Waiting</small><b>9</b></div><div><small>Seen</small><b>27</b></div></div></div><div class="pn"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#2dd4bf,#3b82f6)"><small>CliniDeck</small><b>Consultation</b><em>Dr. Nair</em></div><div class="pb"><div class="rw"><span>Patient<small>42 · Male</small></span><b>Token 014</b></div><div class="nt">Fever for 2 days. Advised rest, fluids. Review in 3 days if no relief.</div><div class="rw"><span>Rx<small>1-1-1 · 3 days</small></span><b>Paracetamol 500</b></div><div class="cta" style="background:linear-gradient(135deg,#2dd4bf,#3b82f6)">Send to pharmacy</div></div><div class="pn"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#2dd4bf,#3b82f6)"><small>CliniDeck</small><b>Pharmacy bill</b><em>Token 014</em></div><div class="pb"><div class="rw"><span>Paracetamol 500<small>10 tabs</small></span><b>₹ 36</b></div><div class="rw"><span>ORS sachet<small>2</small></span><b>₹ 40</b></div><div class="tot"><small>Total</small><b>₹ 76</b></div><div class="cta" style="background:linear-gradient(135deg,#2dd4bf,#3b82f6)">UPI QR</div></div><div class="pn"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#2dd4bf,#3b82f6)"><small>CliniDeck</small><b>Owner view</b><em>Today</em></div><div class="pb"><div class="kg"><div><small>Income</small><b>₹ 28,400</b></div><div><small>Patients</small><b>64</b></div></div><div class="br"><i style="height:55%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i><i style="height:70%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i><i style="height:45%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i><i style="height:82%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i><i style="height:60%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i><i style="height:90%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i><i style="height:75%;background:linear-gradient(180deg,#2dd4bf,#3b82f6)"></i></div><div class="nt">Numbers only. No clinical data is shown here.</div></div><div class="pn"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></div></div></div></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Queue</button><button class="tb" data-i="1"><i>02</i>Consult</button><button class="tb" data-i="2"><i>03</i>Pharmacy</button><button class="tb" data-i="3"><i>04</i>Owner</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 04</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>OPD tokens, walk-ins and booked appointments</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Per-doctor queues and sessions</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Workflow that adapts to each clinic's counters</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pharmacy, injection and dressing rooms, billing with UPI QR</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Permission sets per person, not fixed by job title</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Clinic Link: devices connect and sync on the clinic Wi-Fi</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Owner view of income and flow with no clinical data</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Phone and tablet layouts, full-screen with fingerprint lock</li></ul><div class="chips"><span class="chip">Android phone</span><span class="chip">Android tablet</span></div></div></div></section><section class="app" id="app5" style="--c1:#a78bfa;--c2:#ec4899"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">05</span><span class="rule"></span><span>Mahallu management</span></div>
+<h2 class="rv"><span class="gt">Riayah</span></h2>
+<div class="cols"><p class="ds rv">A Malayalam-first app for running a mahallu community. Families, members, collections, certificates and ID cards live in one place, with clear records for the committee and a welfare fund that is easy to follow.</p><div class="sts rv"><div><b>Malayalam</b><span>first</span></div><div><b>Cards</b><span>& certificates</span></div><div><b>Fund</b><span>tracking</span></div></div></div>
+<div class="rv"><div class="viewer phone" data-n="4"><div class="stage"><div class="phone"><div class="notch"></div><div class="psc"><div class="sc on"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"><small>Riayah</small><b>Families</b><em>Register</em></div><div class="pb"><div class="rw"><span>Family 101<small>Ward 3</small></span><b>6 members</b></div><div class="rw"><span>Family 102<small>Ward 3</small></span><b>4 members</b></div><div class="rw"><span>Family 103<small>Ward 1</small></span><b>7 members</b></div><div class="rw"><span>Family 104<small>Ward 2</small></span><b>3 members</b></div><div class="cta" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">+ New family</div></div><div class="pn"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"><small>Riayah</small><b>Collections</b><em>Accounts</em></div><div class="pb"><div class="kg"><div><small>This month</small><b>₹ 64,200</b></div><div><small>Pending</small><b>₹ 9,800</b></div></div><div class="rw"><span>Receipt 0412<small>Monthly</small></span><b>₹ 500</b></div><div class="rw"><span>Receipt 0413<small>Zakat</small></span><b>₹ 1,200</b></div><div class="cta" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">New receipt</div></div><div class="pn"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"><small>Riayah</small><b>ID card</b><em>Certificates</em></div><div class="pb"><div class="idc" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"><small>Mahallu Committee</small><b>Family 101</b><span>Head of family · 6 members</span><i></i></div><div class="cta" style="background:linear-gradient(135deg,#a78bfa,#ec4899)">Print card · PDF</div></div><div class="pn"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#a78bfa,#ec4899)"><small>Riayah</small><b>Welfare fund</b><em>Fund tracking</em></div><div class="pb"><div class="kg"><div><small>Balance</small><b>₹ 1,82,000</b></div><div><small>Aided</small><b>24</b></div></div><div class="br"><i style="height:30%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i><i style="height:44%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i><i style="height:38%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i><i style="height:60%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i><i style="height:52%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i><i style="height:70%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i><i style="height:66%;background:linear-gradient(180deg,#a78bfa,#ec4899)"></i></div><div class="rw"><span>Medical aid</span><b>₹ 8,000</b></div><div class="rw"><span>Education</span><b>₹ 5,500</b></div></div><div class="pn"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></div></div></div></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Families</button><button class="tb" data-i="1"><i>02</i>Collections</button><button class="tb" data-i="2"><i>03</i>ID card</button><button class="tb" data-i="3"><i>04</i>Welfare</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 04</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Family and member registers</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Collections and receipts with clean accounting</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Printable ID cards and certificates</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Welfare fund tracking</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Malayalam-first interface, built for committee volunteers</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Phone and tablet layouts</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Offline first, with backup and restore</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Illustrated user guide for first-time users</li></ul><div class="chips"><span class="chip">Android phone</span><span class="chip">Android tablet</span></div></div></div></section><section class="app" id="app6" style="--c1:#fb923c;--c2:#facc15"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">06</span><span class="rule"></span><span>Counter app and QR ordering</span></div>
+<h2 class="rv"><span class="gt">Orbit Cafe</span></h2>
+<div class="cols"><p class="ds rv">A counter app and a customer order website for a snacks and juice cafe. Staff bill in a few taps, stock follows purchases and sales, and customers can scan a QR to see the menu and place an order from their own phone.</p><div class="sts rv"><div><b>70</b><span>menu items</span></div><div><b>QR</b><span>ordering</span></div><div><b>PDF</b><span>bills</span></div></div></div>
+<div class="rv"><div class="viewer phone" data-n="4"><div class="stage"><div class="phone"><div class="notch"></div><div class="psc"><div class="sc on"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb923c,#facc15)"><small>Orbit Cafe</small><b>Counter</b><em>Tap to add</em></div><div class="pb"><div class="tg2"><div class="tl" style="background:#fed7aa">Samosa<b>₹ 15</b></div><div class="tl" style="background:#fde68a">Cutlet<b>₹ 20</b></div><div class="tl" style="background:#fecaca">Momos<b>₹ 60</b></div><div class="tl" style="background:#d9f99d">Lime juice<b>₹ 30</b></div><div class="tl" style="background:#fde68a">Mango<b>₹ 50</b></div><div class="tl" style="background:#e7e5e4">Tea<b>₹ 10</b></div></div><div class="cta" style="background:linear-gradient(135deg,#fb923c,#facc15)">Bill · ₹ 105</div></div><div class="pn"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb923c,#facc15)"><small>Orbit Cafe</small><b>Bill</b><em>FSSAI on bill</em></div><div class="pb"><div class="rw"><span>Samosa × 2</span><b>₹ 30</b></div><div class="rw"><span>Momos</span><b>₹ 60</b></div><div class="rw"><span>Tea</span><b>₹ 10</b></div><div class="tot"><small>Total</small><b>₹ 100</b></div><div class="cta" style="background:linear-gradient(135deg,#fb923c,#facc15)">UPI QR · Share PDF</div></div><div class="pn"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb923c,#facc15)"><small>Orbit Cafe</small><b>Stock</b><em>Purchases & sales</em></div><div class="pb"><div class="kg"><div><small>Today</small><b>₹ 6,240</b></div><div><small>Profit</small><b>₹ 2,180</b></div></div><div class="rw"><span>Flour<small>Purchased</small></span><b>12 kg</b></div><div class="rw"><span>Mango pulp<small>Low</small></span><b>4 kg</b></div><div class="rw"><span>Oil</span><b>9 L</b></div></div><div class="pn"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb923c,#facc15)"><small>Orbit Cafe</small><b>Order site</b><em>Customer view</em></div><div class="pb"><div class="qr"></div><div class="nt" style="text-align:center">Guests scan, see the menu and order from their own phone. No app to download.</div><div class="cta" style="background:linear-gradient(135deg,#fb923c,#facc15)">Offer poster</div></div><div class="pn"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></div></div></div></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Menu</button><button class="tb" data-i="1"><i>02</i>Bill</button><button class="tb" data-i="2"><i>03</i>Stock</button><button class="tb" data-i="3"><i>04</i>QR order</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 04</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Counter billing with the full menu pre-loaded</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Purchases, stock and daily profit view</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Bill as a clean WhatsApp-ready PDF, with FSSAI number</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>UPI QR at the counter and on the order site</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Customer menu website opened by QR, no download</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Offer posters made in the app for social media</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Splash screen, PIN and fingerprint lock</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>In-app update notice</li></ul><div class="chips"><span class="chip">Android</span><span class="chip">Order website</span></div></div></div></section><section class="app" id="app7" style="--c1:#fb7185;--c2:#fbbf24"><div class="aura"></div>
+<div class="wrap"><div class="lab"><span class="num">07</span><span class="rule"></span><span>English learning for Malayalam speakers</span></div>
+<h2 class="rv"><span class="gt">VerbaVault</span></h2>
+<div class="cols"><p class="ds rv">Learn English step by step, from the first letters to confident speaking and writing. Explanations are in Malayalam, lessons are short, and a placement test finds the right starting level. A separate picture-based course is built for children aged 6 to 12.</p><div class="sts rv"><div><b>6</b><span>levels</span></div><div><b>590+</b><span>lessons</span></div><div><b>Kids</b><span>course</span></div></div></div>
+<div class="rv"><div class="viewer phone" data-n="4"><div class="stage"><div class="phone"><div class="notch"></div><div class="psc"><div class="sc on"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb7185,#fbbf24)"><small>VerbaVault</small><b>Find your level</b><em>Placement test</em></div><div class="pb"><div class="nt"><b>Question 7 of 20</b><br>Choose the correct sentence.</div><div class="rw" style="">She go to school every day.</div><div class="rw" style="border:2px solid #fb7185">She goes to school every day.</div><div class="rw" style="">She going to school every day.</div><div class="cta" style="background:linear-gradient(135deg,#fb7185,#fbbf24)">Check</div></div><div class="pn"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb7185,#fbbf24)"><small>VerbaVault</small><b>Unit 3 · Greetings</b><em>Level 1</em></div><div class="pb"><div class="nt">Fill in the blank<br><b style="font-size:16px">Good ____, how are you?</b></div><div class="rw" style="border:2px solid #fb7185">morning</div><div class="rw" style="">night</div><div class="rw" style="">eat</div><div class="cta" style="background:linear-gradient(135deg,#fb7185,#fbbf24)">Continue</div></div><div class="pn"><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb7185,#fbbf24)"><small>VerbaVault</small><b>My Words</b><em>Spaced repetition</em></div><div class="pb"><div class="kg"><div><small>Due today</small><b>14</b></div><div><small>Learned</small><b>212</b></div></div><div class="rw"><span>Breakfast</span><b>Day 3</b></div><div class="rw"><span>Neighbour</span><b>Day 7</b></div><div class="rw"><span>Borrow</span><b>Day 16</b></div><div class="cta" style="background:linear-gradient(135deg,#fb7185,#fbbf24)">Review now</div></div><div class="pn"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i></div></div></div><div class="sc"><div class="ps"><div class="ph-h" style="background:linear-gradient(135deg,#fb7185,#fbbf24)"><small>VerbaVault</small><b>Speak</b><em>Word-by-word feedback</em></div><div class="pb"><div class="nt" style="font-size:14px">Say: <b>"I would like a cup of tea."</b></div><div class="br" style="height:70px"><i style="height:40%;background:#fb7185"></i><i style="height:80%;background:#fb7185"></i><i style="height:55%;background:#fb7185"></i><i style="height:95%;background:#fb7185"></i><i style="height:35%;background:#fb7185"></i></div><div class="rw"><span>I would like</span><b>Good</b></div><div class="rw"><span>a cup of tea</span><b>Try again</b></div><div class="cta" style="background:linear-gradient(135deg,#fb7185,#fbbf24)">Hold to speak</div></div><div class="pn"><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></div></div></div></div></div></div><div class="ctl"><div class="tabs"><button class="tb on" data-i="0"><i>01</i>Level test</button><button class="tb" data-i="1"><i>02</i>Lesson</button><button class="tb" data-i="2"><i>03</i>My Words</button><button class="tb" data-i="3"><i>04</i>Speaking</button></div><div class="nx"><button class="pv" aria-label="Previous">←</button><span class="cnt">01 / 04</span><button class="nxt" aria-label="Next">Next screen →</button></div></div></div></div>
+<div class="fwrap rv"><h3>What it does</h3><ul class="fl"><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Placement test that finds your level from A1 to C2</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Six levels with around 590 short lessons</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Choose, listen and fill-in exercises with Malayalam explanations</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Level and unit tests so progress is real</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>My Words with spaced repetition</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mistakes notebook that remembers what went wrong</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Speaking practice with word-by-word feedback</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Writing practice with AI correction explained in Malayalam</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Separate picture-based course for children</li><li><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Daily reminders and streaks, phone and tablet layouts, light and dark mode</li></ul><div class="chips"><span class="chip">Android phone</span><span class="chip">Android tablet</span></div></div></div></section>
+<section class="sec" id="approach"><div class="wrap"><div class="kick"><i></i>How I build</div>
+<h2 class="h2 rv">Made for the people <em>who use it</em> all day.</h2>
+<div class="ap rv">
+<div><em>01</em><b>Built from real work</b><p>Every app starts from how a trader, a shopkeeper, a clinic, a committee or a learner actually works, not from a template.</p></div>
+<div><em>02</em><b>Offline and private</b><p>Data stays on your device. Apps keep working without internet and sync only on your own network.</p></div>
+<div><em>03</em><b>One thing, one place</b><p>No duplicated data and no duplicated menus. Each feature lives in exactly one place and everything else links to it.</p></div>
+<div><em>04</em><b>Tested before it ships</b><p>Automated tests grow with every phase, and each release is checked screen by screen before anyone uses it.</p></div>
+</div></div></section>
+<section class="ct" id="contact"><div class="wrap"><div class="kick" style="justify-content:center"><i></i>Contact<i></i></div>
+<h2 class="rv">Let's build<br>something <em>useful.</em></h2>
+<a class="mail rv" href="mailto:info@edgebookpro.com">info@edgebookpro.com</a></div></section>
+<footer><span>© 2026 KM Kunju</span><span>EdgeBookPro · EdgeScan Pro · SellZing · CliniDeck · Riayah · Orbit Cafe · VerbaVault</span></footer>
 <script>
-  /* ---------- feature explorer ---------- */
-  var FEATS = [{"name": "Dashboard", "desc": "Equity curve and KPIs, filterable by account — and by fund scope, if you run MCX out of a separate pool.", "inc": "Includes: KPI cards, equity curve, win/loss streak tracking.", "views": [{"label": "Global account", "src": "assets/shots/dashboard.webp", "note": "Balance, win rate, profit factor, expectancy and drawdown for the active account, with the trade calendar and recent trades beside them."}, {"label": "Indian account", "src": "assets/shots/in-dashboard.webp", "note": "The same dashboard for an Indian account: rupee values, shares and lots, and charges already deducted."}, {"label": "Start screen", "src": "assets/shots/login-enter.webp", "note": "The start screen: a 4-digit PIN locks the app on your own machine. There is no account and no sign-up."}, {"label": "First launch", "src": "assets/shots/login-setup.webp", "note": "First launch: choose a 4-digit PIN. It is stored locally and never leaves your computer."}, {"label": "Screen recording", "src": "assets/shots/rec-popover.webp", "note": "Record the whole app with one click, with optional microphone, saved to the folder you choose."}, {"label": "MT5 import", "src": "assets/shots/mt5-import.webp", "note": "Import an MT5 report (HTML or XLSX). Preview the trades, check the time zone, then import. Duplicates are skipped."}]}, {"name": "Performance", "desc": "Win rate, expectancy and session breakdowns — where the edge actually is, not where you assume it is.", "inc": "Includes: R-multiple stats, best/worst session, per-setup win rate.", "views": [{"label": "Summary", "src": "assets/shots/an-01.webp", "note": "Total P&L, win rate, profit factor, expectancy, average R and discipline score, with the equity curve underneath."}, {"label": "Percent view", "src": "assets/shots/an-01-pct.webp", "note": "Switch the equity curve to percent of starting balance."}, {"label": "R view", "src": "assets/shots/an-01-r.webp", "note": "Switch the equity curve to R multiples, so results compare across position sizes."}, {"label": "Drawdown", "src": "assets/shots/an-01b.webp", "note": "Drawdown depth and length over time, so you can see how long recoveries really took."}, {"label": "Setup and model", "src": "assets/shots/an-02.webp", "note": "Results split by setup and by trading model: which setups actually earn."}, {"label": "Strategy", "src": "assets/shots/an-02b.webp", "note": "Per-strategy win rate, expectancy and R, so weak playbooks stand out."}, {"label": "Session and instrument", "src": "assets/shots/an-03.webp", "note": "Performance by trading session and by instrument."}, {"label": "Time of day", "src": "assets/shots/an-03b.webp", "note": "Results by hour of the day: when your edge shows up and when it fades."}, {"label": "Consistency", "src": "assets/shots/an-04.webp", "note": "Streaks, risk consistency and how stable your results are from week to week."}, {"label": "After wins and losses", "src": "assets/shots/an-04-after.webp", "note": "What you do after a win and after a loss: size, speed and result of the next trade."}, {"label": "Circuit breakers", "src": "assets/shots/an-04-breakers.webp", "note": "Circuit-breaker rules checked against your history: daily loss, trade count and cool-off."}, {"label": "Trade anatomy", "src": "assets/shots/an-04-anatomy.webp", "note": "How a typical winner and a typical loser look: hold time, R reached and exit type."}, {"label": "Psychology", "src": "assets/shots/an-05.webp", "note": "Psychology and discipline: checklist adherence, setup grades and emotional tags against results."}, {"label": "Discipline", "src": "assets/shots/an-05-discipline.webp", "note": "How closely trades followed the plan, and what breaking the plan cost."}, {"label": "Exits", "src": "assets/shots/an-05-exits.webp", "note": "Exit quality: how much of each move you kept, and where trades were closed early."}, {"label": "Review", "src": "assets/shots/an-05-review.webp", "note": "Your review notes and mistake tags collected in one view."}, {"label": "R optimiser", "src": "assets/shots/an-05-rropt.webp", "note": "Tests different R targets against your own trades to find where the edge peaks."}, {"label": "Period", "src": "assets/shots/an-06.webp", "note": "Period analysis: results by week, month and weekday."}, {"label": "Period P&L", "src": "assets/shots/an-07-pnl.webp", "note": "Consistency measured in profit and loss per period."}, {"label": "Win rate", "src": "assets/shots/an-07-winrate.webp", "note": "Consistency measured in win rate per period."}, {"label": "AI insights", "src": "assets/shots/an-ai.webp", "note": "Optional AI summary of your trading, using your own free Gemini key. Your key stays on your machine."}, {"label": "Automatic Mentor", "src": "assets/shots/mentor-banner.webp", "note": "Automatic Mentor: a short alert when your recent trades show a pattern such as revenge trading. Dismiss it or switch it off in settings."}, {"label": "AI settings", "src": "assets/shots/ai-settings.webp", "note": "Add your own Gemini key and choose whether mentor alerts are shown."}, {"label": "Indian: summary", "src": "assets/shots/in-an-01.webp", "note": "Performance summary for an Indian account, in rupees and net of charges."}, {"label": "Indian: session", "src": "assets/shots/in-an-03.webp", "note": "Session and instrument breakdown for NSE, BSE and MCX trades."}]}, {"name": "Trade Log", "desc": "Every trade and every partial leg it was closed in, searchable and filterable by session, instrument or class.", "inc": "Includes: full history table or a chart-forward card gallery (one click to switch), multi-filter search, per-leg partial breakdown.", "views": [{"label": "Split view", "src": "assets/shots/tradelog-split.webp", "note": "List on the left, full trade detail on the right: overview, pre-trade, execution, media and review tabs."}, {"label": "Table", "src": "assets/shots/tradelog-table.webp", "note": "Compact table with filters for result, date, strategy, session, instrument and asset class."}, {"label": "Cards", "src": "assets/shots/tradelog-cards.webp", "note": "Chart-forward card gallery: one click switches between table, cards and split view."}, {"label": "Indian account", "src": "assets/shots/in-tradelog.webp", "note": "Indian trades with quantity, charges and net result for each leg."}, {"label": "Share as poster", "src": "assets/shots/poster-trade.webp", "note": "Turn any trade into a shareable PNG or JPG poster. Hide amounts keeps only percent and R."}]}, {"name": "Calendar", "desc": "A month at a glance — win, loss or breakeven — click any day to see exactly what happened.", "inc": "Includes: daily P&amp;L view, click-through to every trade taken that day.", "views": [{"label": "Global account", "src": "assets/shots/calendar.webp", "note": "A month at a glance: green for wins, red for losses. Click a day to see its trades."}, {"label": "Indian account", "src": "assets/shots/in-calendar.webp", "note": "The calendar for an Indian account, with daily rupee results."}]}, {"name": "Monthly Recap", "desc": "Turn a month, a single trade or a whole backtest into a clean image you can post — Story or Instagram feed size, PNG or JPG, with your own name, handle and logo. Download All saves every page as one ZIP <b class=\"new\">(New in 3.1.1)<\/b>.", "inc": "Includes: Monthly Recap, Trade poster, Your branding, Privacy.", "views": [{"label": "All months", "src": "assets/shots/recap-overview.webp", "note": "Every month as a card with its return, R and trade count. Pick one to open its posters."}, {"label": "Summary poster", "src": "assets/shots/recap-1.webp", "note": "Summary poster: monthly return, R, balance, win rate, profit factor and a month tag."}, {"label": "Performance poster", "src": "assets/shots/recap-2.webp", "note": "Performance poster: equity curve, trade stats and risk numbers for the month."}, {"label": "Breakdown poster", "src": "assets/shots/recap-3.webp", "note": "Breakdown poster: results by setup, session and weekday, plus the month calendar."}, {"label": "Trades poster", "src": "assets/shots/recap-4.webp", "note": "Trades poster: the best and worst trades of the month with their charts."}, {"label": "Indian: all months", "src": "assets/shots/in-recap-overview.webp", "note": "The all-months view for an Indian account."}, {"label": "Indian: summary", "src": "assets/shots/in-recap-1.webp", "note": "Summary poster for an Indian account, in rupees."}, {"label": "Indian: breakdown", "src": "assets/shots/in-recap-3.webp", "note": "Breakdown poster for an Indian account."}]}, {"name": "Trade Journal", "desc": "The pre-trade checklist and live tracker — score the setup, take it, watch partial closes update the P&amp;L in real time.", "inc": "Includes: setup checklist, risk calculator, live running P&amp;L timer.", "views": [{"label": "Start", "src": "assets/shots/j-start.webp", "note": "Start a trade: choose the account, market and the plan you are following."}, {"label": "Checklist", "src": "assets/shots/j-checklist.webp", "note": "Score the setup against your pre-trade checklist before you take it."}, {"label": "Trade", "src": "assets/shots/j-trade.webp", "note": "Log entry, stop, target and size, with risk and R worked out for you."}, {"label": "Manage", "src": "assets/shots/j-manage.webp", "note": "Manage the open trade: partial closes, stop moves and running notes."}, {"label": "Exit", "src": "assets/shots/j-exit.webp", "note": "Record how the trade ended and what the result was, per leg."}, {"label": "Media", "src": "assets/shots/j-media.webp", "note": "Attach before and after chart screenshots to the trade."}, {"label": "Notes", "src": "assets/shots/j-notes.webp", "note": "Write what you saw and felt, with emotion and mistake tags."}, {"label": "Review", "src": "assets/shots/j-review.webp", "note": "Review the finished trade and grade your own execution."}, {"label": "Indian trade", "src": "assets/shots/in-journal.webp", "note": "The journal for an Indian trade: lots or shares, rupee risk and charges."}, {"label": "Indian exit", "src": "assets/shots/in-journal-exit.webp", "note": "Exit screen for an Indian trade, with charges calculated per leg."}]}, {"name": "Chart Replay", "desc": "Real historical candles via a free Twelve Data key, played back bar-by-bar inside the Backtest tab — mark it up with a full drawing toolkit, save your progress as a named Session to resume anytime, as close to live trading practice as a journal gets without touching real capital.", "inc": "Includes: Playback, Trade entry, Instruments, Drawing tools, Drawing editing, Session tags, Sessions, Candles & speed, Risk sizing, Chart data, Setup.", "views": [{"label": "1h chart", "src": "assets/shots/cr-loaded.webp", "note": "Replay historical candles on a 1h chart, with drawing tools and session boxes."}, {"label": "15m with sessions", "src": "assets/shots/cr-15m.webp", "note": "Switch timeframes while replaying. Asia, London and New York sessions are boxed."}, {"label": "Stepping through", "src": "assets/shots/cr-stepped.webp", "note": "Step through candle by candle and place practice trades as if the market were live."}]}, {"name": "Trade Lab", "desc": "Build a watchlist ahead of the session — bias, key levels, notes, a chart snapshot — then lock it. Afterward, Review compares what you actually traded against that plan and flags what didn't match.", "inc": "Includes: Session/Daily/Weekly/Monthly scope, status badges (Active/Executed/Expired), unplanned-trade &amp; direction-mismatch warnings.", "views": [{"label": "Trading plan", "src": "assets/shots/lab-plan.webp", "note": "Build a plan ahead of the session: bias, key levels and notes for each symbol."}, {"label": "Scenario", "src": "assets/shots/lab-plan-open.webp", "note": "Open a scenario to set direction, levels and what would invalidate the idea."}, {"label": "More fields", "src": "assets/shots/lab-plan-more.webp", "note": "The Instruments and Rules tab: the instruments you plan to trade and the rules you set for the plan."}, {"label": "Top-down", "src": "assets/shots/lab-topdown.webp", "note": "Top-down view: higher timeframe bias carried down to the entry timeframe."}, {"label": "Review", "src": "assets/shots/lab-review.webp", "note": "Review a session: compare the plan you wrote with what you traded."}, {"label": "Pick a date", "src": "assets/shots/lab-review-date.webp", "note": "Pick the date and session to review."}, {"label": "Run review", "src": "assets/shots/lab-review-run.webp", "note": "Run the review to match plans with actual trades."}, {"label": "Leaks", "src": "assets/shots/lab-review-leaks.webp", "note": "Leaks: trades taken that were not in the plan, and planned trades you skipped."}, {"label": "Journal link", "src": "assets/shots/lab-review-journal.webp", "note": "Trades link back to the plan they came from."}, {"label": "Layers", "src": "assets/shots/lab-review-layers.webp", "note": "Layer-by-layer comparison of plan against execution."}, {"label": "Review note", "src": "assets/shots/lab-review-note.webp", "note": "Write a review note that stays attached to the plan."}, {"label": "Backtest", "src": "assets/shots/lab-backtest.webp", "note": "Log setups against past charts by hand and read the results in R."}, {"label": "Replay backtest", "src": "assets/shots/lab-backtest-replay.webp", "note": "Results from Chart Replay sessions, with win rate and R statistics."}, {"label": "Back test poster", "src": "assets/shots/poster-backtest.webp", "note": "Turn back test results into a poster: summary, best trades and stats."}]}, {"name": "Strategies", "desc": "Playbooks for every setup you trade — your own entry rules, kept in view instead of in your head.", "inc": "Includes: 5 built-in strategy models with step-by-step picture examples and a shareable Strategy Poster <b class=\"new\">(New in 3.1.0)<\/b>, picture examples for the SMT Asia Liquidity Variant <b class=\"new\">(New in 3.1.1)<\/b>, saved playbooks, notes per setup, win rate by strategy.", "views": [{"label": "Strategies", "src": "assets/shots/strategies.webp", "note": "Playbooks for the setups you trade, with rules and picture examples."}, {"label": "Strategy poster", "src": "assets/shots/poster-strategy.webp", "note": "Export a strategy as a multi-page poster, from overview to rules and examples."}]}, {"name": "News Events", "desc": "High-impact economic events lined up against your trade log, so context is never lost in review.", "inc": "Includes: impact tagging, quick links to RBI and Forex Factory calendars.", "views": [{"label": "News Events", "src": "assets/shots/news.webp", "note": "High-impact events lined up against your trades."}]}, {"name": "Account Manager", "desc": "Unlimited Prop, Funded and Real accounts — each with its own rules, balance and live risk tracking.", "inc": "Includes: daily loss limits, drawdown tracking, challenge rule presets.", "views": [{"label": "Accounts", "src": "assets/shots/acct-accounts.webp", "note": "All your prop, funded and real accounts, each with its own rules and balance."}, {"label": "Dashboard", "src": "assets/shots/acct-dashboard.webp", "note": "Per-account analytics: balance, drawdown and progress against the rules."}, {"label": "Indian account", "src": "assets/shots/in-acct.webp", "note": "An Indian account with its own currency, charges and rules."}]}, {"name": "Reports", "desc": "An institutional-style PDF export — with Indian STT, stamp duty and GST worked out automatically, not estimated.", "inc": "Includes: cover page, per-trade breakdown, clean section-wise pagination.", "views": [{"label": "Report 1", "src": "assets/shots/rp-00.webp", "note": "PDF report page 1 of 15, ready to export."}, {"label": "Report 2", "src": "assets/shots/rp-01.webp", "note": "PDF report page 2 of 15, ready to export."}, {"label": "Report 3", "src": "assets/shots/rp-02.webp", "note": "PDF report page 3 of 15, ready to export."}, {"label": "Report 4", "src": "assets/shots/rp-03.webp", "note": "PDF report page 4 of 15, ready to export."}, {"label": "Report 5", "src": "assets/shots/rp-04.webp", "note": "PDF report page 5 of 15, ready to export."}, {"label": "Report 6", "src": "assets/shots/rp-05.webp", "note": "PDF report page 6 of 15, ready to export."}, {"label": "Report 7", "src": "assets/shots/rp-06.webp", "note": "PDF report page 7 of 15, ready to export."}, {"label": "Report 8", "src": "assets/shots/rp-07.webp", "note": "PDF report page 8 of 15, ready to export."}, {"label": "Report 9", "src": "assets/shots/rp-08.webp", "note": "PDF report page 9 of 15, ready to export."}, {"label": "Report 10", "src": "assets/shots/rp-09.webp", "note": "PDF report page 10 of 15, ready to export."}, {"label": "Report 11", "src": "assets/shots/rp-10.webp", "note": "PDF report page 11 of 15, ready to export."}, {"label": "Report 12", "src": "assets/shots/rp-11.webp", "note": "PDF report page 12 of 15, ready to export."}, {"label": "Report 13", "src": "assets/shots/rp-12.webp", "note": "PDF report page 13 of 15, ready to export."}, {"label": "Report 14", "src": "assets/shots/rp-13.webp", "note": "PDF report page 14 of 15, ready to export."}, {"label": "Report 15", "src": "assets/shots/rp-14.webp", "note": "PDF report page 15 of 15, ready to export."}, {"label": "Indian report", "src": "assets/shots/in-reports.webp", "note": "The PDF report for an Indian account, with charges and tax."}]}, {"name": "Indian Tax", "desc": "A dedicated Tax page built around the Indian Financial Year (April–March) — so season-end doesn't mean exporting everything into a spreadsheet by hand.", "inc": "Includes: FY-wise computation, Capital gains, Advance tax, Challan & TDS.", "views": [{"label": "Summary", "src": "assets/shots/in-tax-summary.webp", "note": "Tax summary for the financial year."}, {"label": "Charges", "src": "assets/shots/in-tax-charges.webp", "note": "STT, stamp duty, exchange fees, SEBI charges, CTT, DP charges and GST, calculated per leg."}, {"label": "Income", "src": "assets/shots/in-tax-income.webp", "note": "Income classified as intraday, F&O or capital gains for the year."}, {"label": "Advance tax", "src": "assets/shots/in-tax-advance.webp", "note": "Advance tax estimate with the instalment dates."}, {"label": "ITR", "src": "assets/shots/in-tax-itr.webp", "note": "Figures arranged for your ITR schedules."}]}, {"name": "Business", "desc": "Track the money side of trading: prop-firm challenge fees, payouts, recurring costs and a simple ledger, so you can see what trading really earns after expenses.", "inc": "", "views": [{"label": "Overview", "src": "assets/shots/biz-overview.webp", "note": "The business side: costs, payouts and net result across all accounts."}, {"label": "Books", "src": "assets/shots/biz-books.webp", "note": "Books for the period: income, expenses and what is left."}, {"label": "Ledger", "src": "assets/shots/biz-ledger.webp", "note": "Every entry in one ledger."}, {"label": "Challenges", "src": "assets/shots/biz-challenges.webp", "note": "Challenge fees and outcomes tracked per firm."}, {"label": "Recurring", "src": "assets/shots/biz-recurring.webp", "note": "Recurring costs such as subscriptions and data feeds."}]}, {"name": "Routine", "desc": "A dedicated tab that treats what happens off the chart — sleep, mood, habits, money — as part of the trading record, not a separate life. New in 2.5.0.", "inc": "Includes: Checklist & Diary, Timeline & Heatmap, Calculators, Finance.", "views": [{"label": "Checklist", "src": "assets/shots/rt-checklist.webp", "note": "Daily habits and mood, with streaks."}, {"label": "Timeline", "src": "assets/shots/rt-timeline.webp", "note": "A timeline of your day, trading and life together."}, {"label": "Heatmap", "src": "assets/shots/rt-heatmap.webp", "note": "A heatmap of how consistently you kept your habits."}, {"label": "Diary", "src": "assets/shots/rt-diary.webp", "note": "A private diary linked to your trading days."}, {"label": "Calculator", "src": "assets/shots/rt-calc.webp", "note": "Calculators for position size, compounding and targets."}, {"label": "Finance", "src": "assets/shots/rt-finance.webp", "note": "Simple personal finance tracking beside your trading."}]}, {"name": "User Guide", "desc": "A built-in guide to every page of the app, so you can learn it without leaving it.", "inc": "", "views": [{"label": "User Guide", "src": "assets/shots/userguide.webp", "note": "A built-in guide to every page of the app."}, {"label": "About", "src": "assets/shots/about.webp", "note": "About the app and version."}, {"label": "Backup and restore", "src": "assets/shots/backup-guide.webp", "note": "Export All saves everything to one file, and the app keeps automatic daily backups. A full backup is made before every update."}, {"label": "Keyboard shortcuts", "src": "assets/shots/shortcuts.webp", "note": "Keyboard shortcuts for moving between pages. Press ? to open this anywhere."}]}];
-  var btns = Array.prototype.slice.call(document.querySelectorAll('#xp-list button'));
-  var xImg = document.getElementById('xp-img'), xFile = document.getElementById('xp-file'),
-      xTitle = document.getElementById('xp-title'), xDesc = document.getElementById('xp-desc'),
-      xInc = document.getElementById('xp-inc'), xViews = document.getElementById('xp-views');
-  var cur = 0, token = 0;
-  function showView(f, v, first){
-    var view = f.views[v], t = ++token;
-    Array.prototype.forEach.call(xViews.children, function(b, j){ b.setAttribute('aria-selected', j === v ? 'true' : 'false'); });
-    document.getElementById('xp-note').textContent = view.note || '';
-    xFile.textContent = 'EdgeBookPro — ' + f.name + (f.views.length > 1 ? ' — ' + view.label : '');
-    if (first && xImg.getAttribute('src') === view.src) { xImg.alt = f.name + ' screen'; return; }
-    var pre = new Image(); xImg.classList.add('swap');
-    pre.onload = pre.onerror = function(){
-      if (t !== token) return;
-      xImg.src = view.src; xImg.alt = 'EdgeBookPro ' + f.name + (f.views.length > 1 ? ', ' + view.label : '') + ' screen';
-      requestAnimationFrame(function(){ xImg.classList.remove('swap'); });
-    };
-    pre.src = view.src;
-  }
-  function go(i, focus){
-    var f = FEATS[i]; if (!f) return; cur = i;
-    btns.forEach(function(b, j){ var on = j === i; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-    if (focus) btns[i].focus();
-    xTitle.textContent = f.name; xDesc.innerHTML = f.desc; xInc.innerHTML = f.inc || ''; xInc.style.display = f.inc ? '' : 'none';
-    xViews.innerHTML = '';
-    if (f.views.length > 1) f.views.forEach(function(v, j){
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = v.label;
-      b.addEventListener('click', function(){ showView(f, j, false); }); xViews.appendChild(b);
-    });
-    xViews.style.display = f.views.length > 1 ? '' : 'none';
-    showView(f, 0, false);
-  }
-  btns.forEach(function(b, i){
-    b.addEventListener('click', function(){ go(i, false); });
-    b.addEventListener('keydown', function(e){
-      var n = btns.length, k = e.key, to = -1;
-      if (k === 'ArrowDown' || k === 'ArrowRight') to = (i + 1) % n;
-      else if (k === 'ArrowUp' || k === 'ArrowLeft') to = (i - 1 + n) % n;
-      else if (k === 'Home') to = 0; else if (k === 'End') to = n - 1;
-      if (to > -1){ e.preventDefault(); go(to, true); }
-    });
-  });
-  go(0, false);
-
-  /* ---------- theme ---------- */
-  document.getElementById('theme-toggle').addEventListener('click', function(){
-    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('ebp-theme-v3', next); } catch (e) {}
-  });
-
-
-  /* ---------- sidebar: move feature list on small screens, scroll-spy, theme ---------- */
-  (function(){
-    var list = document.getElementById('xp-list'), tour = document.getElementById('side-tour'), xp = document.querySelector('.xp');
-    var mq = window.matchMedia('(max-width:1000px)');
-    function place(){ if (mq.matches) xp.insertBefore(list, xp.firstChild); else tour.appendChild(list); }
-    place(); (mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place));
-    var links = {}; Array.prototype.forEach.call(document.querySelectorAll('#side-nav>a'), function(a){ links[a.getAttribute('data-s')] = a; });
-    var secs = ['top','features','markets','process','india','why','faq'].map(function(id){ return document.getElementById(id); }).filter(Boolean);
-    function spy(){
-      var y = window.scrollY + window.innerHeight * 0.35, cur = 'top';
-      secs.forEach(function(s){ if (s.getBoundingClientRect().top + window.scrollY <= y) cur = s.id; });
-      var f = document.getElementById('features'), fr = f.getBoundingClientRect();
-      var inTour = fr.top < window.innerHeight * 0.6 && fr.bottom > window.innerHeight * 0.3;
-      document.body.classList.toggle('in-tour', inTour);
-      if (inTour) cur = 'features';
-      Object.keys(links).forEach(function(k){ links[k].classList.toggle('on', k === cur); });
-    }
-    window.addEventListener('scroll', spy, {passive:true}); window.addEventListener('resize', spy); spy();
-    Array.prototype.forEach.call(list.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){
-      var r = xp.getBoundingClientRect(); if (r.top < -20 || r.top > 40) window.scrollTo({top: window.scrollY + r.top - 20, behavior: 'smooth'});
-    }); });
-    document.getElementById('theme-toggle2').addEventListener('click', function(){ document.getElementById('theme-toggle').click(); });
-  })();
-
-  /* ---------- email capture (posts to Zoho Forms, unchanged) ---------- */
-  (function(){
-    var form = document.getElementById('waitlist-form'); if (!form) return;
-    var input = document.getElementById('waitlist-email'), btn = document.getElementById('waitlist-submit');
-    var errorEl = document.getElementById('waitlist-error'), successEl = document.getElementById('waitlist-success');
-    var ZOHO_FORM_ACTION = 'https://forms.zohopublic.in/infoedgeb1/form/EBPWaitlist/formperma/NYi8EKxgRAq2aiul4o4i1U1NhY-xT17WTEbJODFYCso/htmlRecords/submit';
-    var ZOHO_EMAIL_FIELD = 'Email';
-    function isValidEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
-    form.addEventListener('submit', function(e){
-      e.preventDefault();
-      var email = input.value.trim();
-      if (!isValidEmail(email)){ errorEl.style.display = 'block'; input.focus(); return; }
-      errorEl.style.display = 'none';
-      // A real form POST into a hidden iframe: Zoho's endpoint does not allow CORS fetch.
-      var zf = document.createElement('form');
-      zf.action = ZOHO_FORM_ACTION; zf.method = 'POST'; zf.target = 'zf_hidden_iframe'; zf.style.display = 'none';
-      var ei = document.createElement('input'); ei.type = 'hidden'; ei.name = ZOHO_EMAIL_FIELD; ei.value = email;
-      zf.appendChild(ei); document.body.appendChild(zf); zf.submit(); document.body.removeChild(zf);
-      btn.disabled = true; btn.textContent = 'Added';
-      form.style.display = 'none'; successEl.style.display = 'block';
-      var block = document.getElementById('dl-block'); if (block) { block.style.display = 'block'; }
-    });
-  })();
-</script>
-</body>
-</html>
+const $=(s,r=document)=>[...r.querySelectorAll(s)];
+addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('bar').style.width=scrollY/(h.scrollHeight-innerHeight)*100+'%'},{passive:true});
+addEventListener('pointermove',e=>{const s=document.getElementById('spot').style;s.setProperty('--x',e.clientX+'px');s.setProperty('--y',e.clientY+'px')});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});$('.rv').forEach(e=>io.observe(e));
+const secs=$('.app'),dl=$('.dots a');
+const bar=document.getElementById('bar');
+secs.forEach(s=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=secs.indexOf(e.target),cs=getComputedStyle(e.target);dl.forEach((d,k)=>d.classList.toggle('on',k===i));bar.style.setProperty('--b1',cs.getPropertyValue('--c1'));bar.style.setProperty('--b2',cs.getPropertyValue('--c2'))}}),{threshold:.35}).observe(s));
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){dl.forEach(d=>d.classList.remove('on'));bar.style.setProperty('--b1','#c8ff3d');bar.style.setProperty('--b2','#c8ff3d')}}),{threshold:.5}).observe(document.getElementById('top'));
+$('.viewer').forEach(v=>{const t=$('.tb',v),s=$('.sc',v),c=$('.cnt',v)[0];let i=0;
+ const go=n=>{i=(n+t.length)%t.length;t.forEach((x,k)=>x.classList.toggle('on',k===i));s.forEach((x,k)=>x.classList.toggle('on',k===i));c.textContent=String(i+1).padStart(2,'0')+' / '+String(t.length).padStart(2,'0')};
+ t.forEach((b,k)=>b.onclick=()=>go(k));$('.nxt',v)[0].onclick=()=>go(i+1);$('.pv',v)[0].onclick=()=>go(i-1)});
+$('.seg').forEach(g=>$('button',g).forEach(b=>b.onclick=()=>{$('button',g).forEach(x=>x.classList.toggle('on',x===b));const sec=g.parentElement;$('.pane',sec).forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)}));
+</script></body></html>
